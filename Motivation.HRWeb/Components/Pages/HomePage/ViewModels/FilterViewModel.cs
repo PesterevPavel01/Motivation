@@ -27,6 +27,9 @@ public partial class FilterViewModel : IDisposable
 
     public async Task LoadEmployeesAsync()
     {
+        if (IsLoading || Filter.Employees?.Any() == true)
+            return;
+
         IsLoading = true;
         NotifyStateChanged();
 
