@@ -3,7 +3,6 @@ using Mediator;
 using Motivation.Contracts.Dto.CalculateDto;
 using Motivation.Contracts.Interfaces;
 using Motivation.Contracts.QueueEvents;
-using Rebus.Bus;
 
 namespace Motivation.KpiCalculationService.Application.Messaging;
 
@@ -25,7 +24,7 @@ public class CalculateKpi
                 return Operation.Error($"Calculator for {request.Model.KpiType} not found!");
             }
 
-            var calculate = await calculator.CalculateKpiAsync(request.Model);
+            var calculate = await calculator.CalculateKpiAsync(request.Model, cancellationToken);
 
             if (!calculate.Ok)
             {

@@ -8,7 +8,7 @@ namespace Motivation.AnalyticsCore.Application.HostedService;
 public sealed class OutboxProcessorExecutorHostedService : ScheduledHostedServiceBase
 {
     private readonly string _serviceName;
-    public OutboxProcessorExecutorHostedService(IServiceScopeFactory serviceScopeFactory, ILogger<OutboxCleanerProcessorExecutorHostedService> logger)
+    public OutboxProcessorExecutorHostedService(IServiceScopeFactory serviceScopeFactory, ILogger<OutboxProcessorExecutorHostedService> logger)
         : base(serviceScopeFactory, logger)
     {
         _serviceName = Assembly.GetEntryAssembly()?.GetName().Name

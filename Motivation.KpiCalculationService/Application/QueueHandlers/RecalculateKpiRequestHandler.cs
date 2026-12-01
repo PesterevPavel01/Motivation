@@ -1,5 +1,4 @@
-﻿using Calabonga.OperationResults;
-using Mediator;
+﻿using Mediator;
 using Motivation.Contracts.QueueEvents;
 using Motivation.KpiCalculationService.Application.Messaging;
 using Rebus.Bus;
