@@ -1,30 +1,33 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
+using System.Collections.Concurrent;
 
-namespace Motivation.IdentityServer.Web.Definitions.OpenIddict
+namespace Motivation.IdentityServer.Web.Definitions.OpenIddict;
+
+/// <summary>
+/// Policy provider
+/// </summary>
+public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
 {
-    /// <summary>
-    /// Policy provider
-    /// </summary>
-    public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
+    private readonly ConcurrentDictionary<string, AuthorizationPolicy> _dynamicPolicies = new();
+
+    /// <inheritdoc />
+    public AuthorizationPolicyProvider(IOptions<AuthorizationOptions> options) : base(options)
     {
-        private readonly AuthorizationOptions _options;
+    }
 
-        /// <inheritdoc />
-        public AuthorizationPolicyProvider(IOptions<AuthorizationOptions> options) : base(options) => _options = options.Value;
-
-        /// <inheritdoc />
-        public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
+    /// <inheritdoc />
+    public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
+    {
+        var policy = await base.GetPolicyAsync(policyName);
+        if (policy is not null)
         {
-            var policyExists = await base.GetPolicyAsync(policyName);
-            if (policyExists != null)
-            {
-                return policyExists;
-            }
-
-            policyExists = new AuthorizationPolicyBuilder().AddRequirements(new PermissionRequirement(policyName)).Build();
-            _options.AddPolicy(policyName, policyExists);
-            return policyExists;
+            return policy;
         }
+
+        return _dynamicPolicies.GetOrAdd(policyName, name =>
+            new AuthorizationPolicyBuilder()
+                .AddRequirements(new PermissionRequirement(name))
+                .Build());
     }
 }

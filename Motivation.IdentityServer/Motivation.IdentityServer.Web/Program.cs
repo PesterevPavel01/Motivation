@@ -6,15 +6,14 @@ using Serilog.Events;
 try
 {
     Log.Logger = new LoggerConfiguration()
-                .MinimumLevel.Debug()
-                .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
-                .Enrich.FromLogContext()
-                .WriteTo.Console()
-                .CreateLogger();
+        .MinimumLevel.Debug()
+        .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .CreateLogger();
 
     var builder = WebApplication.CreateBuilder(args);
 
-    // ✅ Поддержка замены переменных в appsettings.json
     builder.Configuration
         .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
         .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
@@ -22,78 +21,29 @@ try
 
     builder.Host.UseSerilog((context, configuration) =>
         configuration.ReadFrom.Configuration(context.Configuration));
+
     builder.AddDefinitions(typeof(Program));
 
     var app = builder.Build();
 
-    app.Use(async (context, next) =>
+    var forwardedHeadersOptions = new ForwardedHeadersOptions
     {
-        Console.WriteLine($"=== BEFORE context.Request.Scheme = https ===");
-        Console.WriteLine($"Scheme: {context.Request.Scheme}");
-        Console.WriteLine($"X-Forwarded-Proto: {context.Request.Headers["X-Forwarded-Proto"]}");
-        Console.WriteLine($"Path: {context.Request.Path}");
-        Console.WriteLine("==============================");
-        await next();
-    });
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                         | ForwardedHeaders.XForwardedProto
+                         | ForwardedHeaders.XForwardedHost
+    };
+    forwardedHeadersOptions.KnownNetworks.Clear();
+    forwardedHeadersOptions.KnownProxies.Clear();
 
-    app.Use(async (context, next) =>
-    {
-        if (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && proto == "https")
-        {
-            context.Request.Scheme = "https";
-        }
-        await next();
-    });
-
-    app.Use(async (context, next) =>
-    {
-        Console.WriteLine($"=== BEFORE ForwardedHeaders ===");
-        Console.WriteLine($"Scheme: {context.Request.Scheme}");
-        Console.WriteLine($"X-Forwarded-Proto: {context.Request.Headers["X-Forwarded-Proto"]}");
-        Console.WriteLine($"Path: {context.Request.Path}");
-        Console.WriteLine("==============================");
-        await next();
-    });
-
-    app.UseForwardedHeaders(new ForwardedHeadersOptions
-    {
-        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-        ForwardedProtoHeaderName = "X-Forwarded-Proto",
-        ForwardedHostHeaderName = "X-Forwarded-Host"
-    });
-
-    //app.UsePathBase("/identity");
-
-    app.Use(async (context, next) =>
-    {
-        Console.WriteLine($"=== AFTER ForwardedHeaders ===");
-        Console.WriteLine($"Scheme: {context.Request.Scheme}");
-        Console.WriteLine($"X-Forwarded-Proto: {context.Request.Headers["X-Forwarded-Proto"]}");
-        Console.WriteLine("==============================");
-        await next();
-    });
-
-    app.UseDefinitions();
+    app.UseForwardedHeaders(forwardedHeadersOptions);
     app.UseSerilogRequestLogging();
     app.UseHttpsRedirection();
-    app.Use(async (context, next) =>
-    {
-        Console.WriteLine($"Static file request: {context.Request.Path}");
-        await next();
-    });
     app.UseStaticFiles();
+
+    app.UseDefinitions();
+
     app.MapRazorPages();
     app.MapDefaultControllerRoute();
-
-    app.Use(async (context, next) =>
-    {
-        Console.WriteLine($"=== AFTER UseHttpsRedirection and other definitions===");
-        Console.WriteLine($"Scheme: {context.Request.Scheme}");
-        Console.WriteLine($"X-Forwarded-Proto: {context.Request.Headers["X-Forwarded-Proto"]}");
-        Console.WriteLine($"Path: {context.Request.Path}");
-        Console.WriteLine("==============================");
-        await next();
-    });
 
     app.Run();
 
