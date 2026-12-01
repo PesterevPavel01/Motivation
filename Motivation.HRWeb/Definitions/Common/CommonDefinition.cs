@@ -1,5 +1,6 @@
 ﻿using Calabonga.AspNetCore.AppDefinitions;
 using Motivation.HRWeb.Application.Clients;
+using Motivation.HRWeb.Application.Services.MatrixSummary;
 using Motivation.HRWeb.Application.Validators;
 using Motivation.HRWeb.Components;
 using Motivation.HRWeb.Components.Pages.EmployeesPage.ViewModels;
@@ -27,6 +28,7 @@ public class CommonDefinition : AppDefinition
             app.UseExceptionHandler("/Error", createScopeForErrors: true);
             app.UseHsts();
         }
+
         app.UseHttpsRedirection();
         app.UseRouting();
         app.UseAuthentication();
@@ -37,17 +39,13 @@ public class CommonDefinition : AppDefinition
         app.MapGroup("/authentication").MapLoginAndLogout();
     }
 
-    /// <summary>
-    /// Configure services for current microservice
-    /// </summary>
-    /// <param name="builder"></param>
     public override void ConfigureServices(WebApplicationBuilder builder)
     {
-        /*builder.Services.AddRazorComponents()
-        .AddInteractiveServerComponents(options =>
-        {
-            options.DetailedErrors = true;
-        });*/
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents(options =>
+            {
+                options.DetailedErrors = builder.Environment.IsDevelopment();
+            });
 
         builder.Services.AddAuthorization();
         builder.Services.AddScoped<EmployeeApiClient>();
@@ -71,13 +69,15 @@ public class CommonDefinition : AppDefinition
         builder.Services.AddTransient<EditableFactCellViewModel>();
         builder.Services.AddScoped<MeasurementUnitApiClient>();
         builder.Services.AddScoped<IKpiValidator, KpiValidator>();
+        builder.Services.AddScoped<IMatrixSummaryBuilder, MatrixSummaryBuilder>();
+        builder.Services.AddScoped<IMatrixSummaryRowProvider, DeductionSummaryRowProvider>();
+
         builder.Services.AddMediator(options =>
         {
             options.ServiceLifetime = ServiceLifetime.Scoped;
         });
+
         builder.Services.AddHttpClient();
-        builder.Services.AddCascadingAuthenticationState();
-        builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         builder.Services.AddHttpContextAccessor();
     }
 }

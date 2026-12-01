@@ -5,6 +5,7 @@ using Motivation.HRWeb.Application;
 using Motivation.HRWeb.Application.Mappings;
 using Motivation.HRWeb.Application.Messages.EmployeeMessages;
 using Motivation.HRWeb.Application.Messages.TimeStandardHours;
+using Motivation.HRWeb.Application.Services.MatrixSummary;
 using Motivation.HRWeb.Components.Pages.HomePage.Helpers;
 using Motivation.HRWeb.Components.Pages.HomePage.Models;
 using Motivation.HRWeb.Exceptions;
@@ -15,15 +16,22 @@ public class HomeViewModel : IDisposable
 {
     private readonly IMediator _mediator;
     private readonly NavigationManager _navigationManager;
+    private readonly IMatrixSummaryBuilder _summaryBuilder;
+    private MatrixSummaryContext? _currentContext;
 
-    public HomeViewModel(IMediator mediator, NavigationManager navigationManager)
+    public HomeViewModel(
+        IMediator mediator,
+        NavigationManager navigationManager,
+        IMatrixSummaryBuilder summaryBuilder)
     {
         _mediator = mediator;
         _navigationManager = navigationManager;
+        _summaryBuilder = summaryBuilder;
     }
 
     public List<HomeModel> LeftTableData { get; set; } = [];
     public List<KpiRowModel> KpiTableData { get; set; } = [];
+    public IReadOnlyList<MatrixSummaryRowModel> SummaryRows { get; private set; } = [];
     public bool IsLoading { get; set; }
     public string? ErrorMessage { get; set; }
     public string? SuccessMessage { get; set; }
@@ -36,6 +44,9 @@ public class HomeViewModel : IDisposable
         int month,
         int year)
     {
+        SummaryRows = [];
+        _currentContext = null;
+
         if (string.IsNullOrEmpty(employeeCode))
         {
             ErrorMessage = "Выберите сотрудника";
@@ -70,8 +81,20 @@ public class HomeViewModel : IDisposable
                 return;
             }
 
-            await BuildLeftTableAsync(employee, position, month, year);
+            var leftMetrics = await BuildLeftTableAsync(employee, position, month, year);
             await BuildKpiTableAsync(employee, position, month, year);
+
+            _currentContext = new MatrixSummaryContext(
+                employee,
+                position,
+                month,
+                year,
+                KpiTableData.AsReadOnly(),
+                leftMetrics.StandardHours,
+                leftMetrics.ActualHours,
+                leftMetrics.ExtraPart,
+                leftMetrics.Salary);
+            SummaryRows = _summaryBuilder.Build(_currentContext);
 
             NotifyStateChanged();
         }
@@ -95,6 +118,11 @@ public class HomeViewModel : IDisposable
         if (result.Success)
         {
             result.Row.Fact = result.NewValue;
+            if (_currentContext is not null)
+            {
+                _currentContext = _currentContext with { KpiRows = KpiTableData.AsReadOnly() };
+                SummaryRows = _summaryBuilder.Build(_currentContext);
+            }
         }
         else
         {
@@ -111,7 +139,8 @@ public class HomeViewModel : IDisposable
         NotifyStateChanged();
     }
 
-    private async Task BuildLeftTableAsync(EmployeeDto employee, EmployeePositionDto position, int month, int year)
+    private async Task<(decimal? StandardHours, decimal? ActualHours, decimal? ExtraPart, decimal Salary)> BuildLeftTableAsync(
+        EmployeeDto employee, EmployeePositionDto position, int month, int year)
     {
         var standardHours = await GetStandardHoursAsync(position, month, year);
         var actualHours = HomeHelper.GetActualHours(position?.ActualHoursHistory!, month, year);
@@ -129,6 +158,8 @@ public class HomeViewModel : IDisposable
             new() { Parameter = "Итого по окладу", Value = ValueFormatter.FormatValue(salary) },
             new() { Parameter = "Премия", Value = ValueFormatter.FormatValue(motivationPart) }
         };
+
+        return (standardHours, actualHours, extraPart, salary);
     }
 
     private async Task BuildKpiTableAsync(EmployeeDto employee, EmployeePositionDto position, int month, int year)

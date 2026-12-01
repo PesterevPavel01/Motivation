@@ -111,6 +111,19 @@ else
                                 <td class="py-1 text-center">@ValueFormatter.FormatValue(row.Bonus)</td>
                             </tr>
                         }
+                        @foreach (var summary in HomeViewModel.SummaryRows)
+                        {
+                            <tr>
+                                <td class="py-1">@summary.Title</td>
+                                <td class="py-1"></td>
+                                <td class="py-1 text-center"></td>
+                                <td class="py-1 text-center"></td>
+                                <td class="py-1 text-center"></td>
+                                <td class="py-1 text-center"></td>
+                                <td class="py-1 text-center"></td>
+                                <td class="py-1 text-center">@ValueFormatter.FormatValue(summary.BonusValue)</td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>
