@@ -9,34 +9,20 @@ using Motivation.KpiCalculator.Core.Interfaces;
 namespace Motivation.KpiSalesCalculator;
 public sealed class SalesKpiCalculator : BaseKpiCalculator<CustomerTransactionDto>
 {
-    private readonly IEnumerable<ICalculationStrategy<CustomerTransactionDto>> _strategies;
-    private readonly ILogger<SalesKpiCalculator> _logger;
+    private readonly ISalesCalculationStrategyResolver _strategyResolver;
 
     public SalesKpiCalculator(
         IKpiQueryBuilder<CustomerTransactionDto> queryBuilder,
-        IEnumerable<ICalculationStrategy<CustomerTransactionDto>> strategies,
-        ILogger<SalesKpiCalculator> logger)
-        : base(queryBuilder, logger)
+        ISalesCalculationStrategyResolver strategyResolver,
+        ILogger<SalesKpiCalculator> logger,
+        IEnumerable<IKpiResultCalculationStrategy> resultStrategies)
+        : base(queryBuilder, logger, resultStrategies)
     {
-        _strategies = strategies;
-        _logger = logger;
+        _strategyResolver = strategyResolver;
     }
 
     public override KpiType KpiType => KpiType.Sales;
 
     public override ICalculationStrategy<CustomerTransactionDto>? GetStrategy(KpiCalculationTask task)
-    {
-        var StrategyType = task.MeasurementUnit.Title switch
-        {
-            "шт." => CalculationStrategyType.SalesQuantity,
-            _ => CalculationStrategyType.SalesAmount
-        };
-
-        var strategy = _strategies.FirstOrDefault(x => x.StrategyType == StrategyType);
-        if(strategy is null)
-        {
-            _logger.LogError($"Strategy for {CalculationStrategyType.SalesAmount.ToString()} not found!");
-        }
-        return strategy;
-    }
+        => _strategyResolver.Resolve(task.MeasurementUnit);
 }

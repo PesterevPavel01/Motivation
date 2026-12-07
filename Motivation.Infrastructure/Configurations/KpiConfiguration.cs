@@ -49,7 +49,8 @@ internal class KpiConfiguration : EntityConfiguration<Kpi>
             .HasValue<SalesKpi>(KpiType.Sales)
             .HasValue<ComplexityKpi>(KpiType.Complexity)
             .HasValue<ReceivablesKpi>(KpiType.Receivables)
-            .HasValue<ManualKpi>(KpiType.Manual);
+            .HasValue<ManualKpi>(KpiType.Manual)
+            .HasValue<CompanyShareInTotalSalesKpi>(KpiType.CompanyShareInTotalSales);
     }
 
     protected override string TableName()

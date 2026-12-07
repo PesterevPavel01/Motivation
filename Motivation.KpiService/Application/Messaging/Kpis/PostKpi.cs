@@ -68,7 +68,8 @@ public class PostKpi
                 customerResponsibleFilter: kpiRequest.Model.CustomerResponsibleFilter,
                 productResponsibleFilter: kpiRequest.Model.ProductResponsibleFilter,
                 salesResponsibleFilter: kpiRequest.Model.SalesResponsibleFilter,
-                productStatusesFilter: kpiRequest.Model.ProductStatusFilter);
+                productStatusesFilter: kpiRequest.Model.ProductStatusFilter,
+                targetCompanyFilter: kpiRequest.Model.TargetCompanyFilter);
 
             if (!kpiFilters.Ok)
             {
@@ -138,6 +139,20 @@ public class PostKpi
                     if (!createManualResult.Ok)
                         return Operation.Error(createManualResult.Error);
                     kpi = createManualResult.Result;
+                    break;
+
+                case KpiType.CompanyShareInTotalSales:
+                    var createCompanyShareResult = CompanyShareInTotalSalesKpi.Create(
+                        title: title.Result,
+                        code: codeResult.Result,
+                        abbreviation: abbreviation.Result,
+                        measurementUnit: measurementUnit,
+                        calculationType: calculationType.Result,
+                        filters: kpiFilters.Result
+                    );
+                    if (!createCompanyShareResult.Ok)
+                        return Operation.Error(createCompanyShareResult.Error);
+                    kpi = createCompanyShareResult.Result;
                     break;
 
                 default:

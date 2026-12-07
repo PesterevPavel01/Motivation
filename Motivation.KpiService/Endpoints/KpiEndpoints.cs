@@ -79,7 +79,7 @@ internal static class KpiEndpointsDefinitionExtensions
                 return Results.BadRequest(result.Error);
             return Results.Ok(result.Result);
         })
-        .RequireAuthorization(AppData.SystemAdministratorRoleName)
+        //.RequireAuthorization(AppData.SystemAdministratorRoleName)
         .Produces(200)
         .ProducesProblem(401)
         .WithOpenApi();

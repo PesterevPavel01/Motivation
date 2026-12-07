@@ -28,7 +28,7 @@ public class RecalculateKpisCommandHandler : IHandleMessages<RecalculateKpisQueu
             if (!result.Ok)
             {
                 _logger.LogError(result.Error);
-                return;
+                continue;
             }
             await _bus.Publish(new KpiValueCalculatedQueueEvent(result.Result));
         }

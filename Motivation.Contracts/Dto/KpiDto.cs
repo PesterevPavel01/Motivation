@@ -16,4 +16,5 @@ public sealed record KpiDto()
     public IEnumerable<KpiFilterDto> CustomerResponsibleFilter { get; set; } = [];
     public IEnumerable<KpiFilterDto> SalesResponsibleFilter { get; set; } = [];
     public IEnumerable<KpiFilterDto> ProductResponsibleFilter { get; set; } = [];
+    public IEnumerable<KpiFilterDto> TargetCompanyFilter { get; set; } = [];
 }

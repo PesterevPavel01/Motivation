@@ -8,7 +8,7 @@ namespace Motivation.KpiCalculator.Core.Filters;
 
 public class CustomerTransactionResponsibleFilter : IFilter<CustomerTransactionDto>
 {
-    private HashSet<string> _responsibles = null!;
+    private IncludeExcludeSet _responsibles = IncludeExcludeSet.Empty;
 
     public CustomerTransactionResponsibleFilter(){}
 
@@ -21,6 +21,9 @@ public class CustomerTransactionResponsibleFilter : IFilter<CustomerTransactionD
 
     public IEnumerable<CustomerTransactionDto> Apply(IEnumerable<CustomerTransactionDto> models)
     {
+        if (_responsibles.IsEmpty)
+            return models;
+
         return models
             .Where(IsSatisfiedBy)
             .ToList();
@@ -28,39 +31,14 @@ public class CustomerTransactionResponsibleFilter : IFilter<CustomerTransactionD
 
     public void Initialize(IEnumerable<KpiFilterDto> filters)
     {
-        if (filters is null || !filters.Any())
-        {
-            _responsibles = [];
-            return;
-        }
-
-        Initialize(
-            filters
-                .Select(x => x.Title)
-                .ToList(),
-            []);
-    }
-
-    public void Initialize(List<string> includeValues, List<string> excludeValues)
-    {
-        if (includeValues is null || !includeValues.Any())
-        {
-            _responsibles = [];
-        }
-        else
-        {
-            _responsibles = includeValues.ToHashSet();
-        }
+        _responsibles = IncludeExcludeSet.FromFilters(filters);
     }
 
     public bool IsSatisfiedBy(CustomerTransactionDto model)
     {
-        if (!_responsibles.Any())
+        if (_responsibles.IsEmpty)
             return true;
 
-        if (model.Responsible is null)
-            return false;
-
-        return _responsibles.Contains(model.Responsible);
+        return _responsibles.IsSatisfiedBy(model.Responsible);
     }
 }

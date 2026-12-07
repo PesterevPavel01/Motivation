@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Motivation.Domain.Entities.Kpis;
 using Motivation.Domain.ValueObjects;
+using Motivation.Infrastructure.Converters;
 
 namespace Motivation.Infrastructure.Configurations
 {
@@ -39,30 +40,12 @@ namespace Motivation.Infrastructure.Configurations
                 dst => dst.Kind == DateTimeKind.Utc ? dst : DateTime.SpecifyKind(dst, DateTimeKind.Utc)
             );
 
-            builder.OwnsOne(x => x.KpiFact, kpiFactBuilder =>
-            {
-                kpiFactBuilder.ToJson();
-
-                kpiFactBuilder
-                    .Property(x => x.Fact)
-                    .IsRequired()
-                    .HasConversion(x => x.Value, x => FactValue.Create(x).Result);
-
-                kpiFactBuilder
-                    .Property(x => x.Achievement)
-                    .IsRequired()
-                    .HasConversion(x => x.Value, x => AchievementValue.Create(x).Result);
-
-                kpiFactBuilder
-                    .Property(x => x.BonusPercent)
-                    .IsRequired()
-                    .HasConversion(x => x.Value, x => BonusPercentValue.Create(x).Result);
-
-                kpiFactBuilder
-                    .Property(x => x.BonusAmount)
-                    .IsRequired()
-                    .HasConversion(x => x.Value, x => BonusAmountValue.Create(x).Result);
-            });
+            builder
+                .Property(x => x.KpiFact)
+                .HasColumnName("KpiFact")
+                .HasColumnType("jsonb")
+                .IsRequired(false)
+                .HasConversion(new KpiFactValueConverter());
         }
     }
 }

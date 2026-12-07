@@ -82,7 +82,8 @@ public class PutKpi
                 companyFilter: kpiRequest.Model.CompanyFilter,
                 customerResponsibleFilter: kpiRequest.Model.CustomerResponsibleFilter,
                 productResponsibleFilter: kpiRequest.Model.ProductResponsibleFilter,
-                salesResponsibleFilter: kpiRequest.Model.SalesResponsibleFilter);
+                salesResponsibleFilter: kpiRequest.Model.SalesResponsibleFilter,
+                targetCompanyFilter: kpiRequest.Model.TargetCompanyFilter);
 
             if (!kpiFilters.Ok)
             {
@@ -141,6 +142,20 @@ public class PutKpi
 
                     if (!updateManualResult.Ok)
                         return Operation.Error(updateManualResult.Error);
+                    break;
+
+                case CompanyShareInTotalSalesKpi companyShareKpi:
+                    var updateCompanyShareResult = companyShareKpi.Update(
+                        title: title.Result,
+                        code: codeResult.Result,
+                        abbreviation: abbreviation.Result,
+                        calculationType: calculationType.Result,
+                        measurementUnit: measurementUnit,
+                        filters: kpiFilters.Result
+                    );
+
+                    if (!updateCompanyShareResult.Ok)
+                        return Operation.Error(updateCompanyShareResult.Error);
                     break;
 
                 default:

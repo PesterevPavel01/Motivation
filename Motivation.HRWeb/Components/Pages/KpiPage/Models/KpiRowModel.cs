@@ -11,9 +11,9 @@ public class KpiRowModel
     public MeasurementUnitModel MeasurementUnit { get; set; } = null!;
     public string KpiType { get; set; } = null!;
 
-    public bool CustomerResponsibleFilter { get; set; }
-    public bool SalesResponsibleFilter { get; set; }
-    public bool ProductResponsibleFilter { get; set; }
+    public List<KpiFilterDto> CustomerResponsibleFilter { get; set; } = [];
+    public List<KpiFilterDto> SalesResponsibleFilter { get; set; } = [];
+    public List<KpiFilterDto> ProductResponsibleFilter { get; set; } = [];
 
     public bool HasCustomerFilter => CustomerFilter.Any();
     public bool HasProductFilter => ProductFilter.Any();
@@ -26,6 +26,7 @@ public class KpiRowModel
     public List<KpiFilterDto> ProductStatusFilter { get; set; } = [];
     public List<KpiFilterDto> CompanyFilter { get; set; } = [];
     public List<KpiFilterDto> SupplierFilter { get; set; } = [];
+    public List<KpiFilterDto> TargetCompanyFilter { get; set; } = [];
 
     public bool IsEditing { get; set; } = false;
     public bool IsSaving { get; set; } = false;

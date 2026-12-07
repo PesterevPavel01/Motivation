@@ -9,5 +9,6 @@ public enum KpiFilterType
     SalesResponsible,
     ProductResponsible,
     ProductStatus,
-    Supplier
+    Supplier,
+    TargetCompany
 }

@@ -1,4 +1,6 @@
-﻿using Motivation.Contracts.Dto;
+﻿using Motivation.Application.Mappings;
+using Motivation.Contracts.Dto;
+using Motivation.Domain.Enum;
 using Motivation.HRWeb.Components.Pages.HomePage.Models;
 
 namespace Motivation.HRWeb.Application.Mappings;
@@ -11,21 +13,37 @@ public static class KpiRowModelMapper
         decimal motivationPart)
     {
         var fact = target?.Fact;
-        var weight = kpi.Weight;
-        var bonusPercent = fact?.BonusPercent ?? 0;
+        var isProgressive = kpi.Kpi?.CalculationType == CalculationType.Progressive.ToRussianString();
 
-        return new KpiRowModel
+        if (isProgressive)
         {
-            Type = kpi.Kpi?.KpiType.ToString() ?? string.Empty,
+            return new ProgressiveKpiRowModel
+            {
+                Type = kpi.Kpi?.KpiType ?? string.Empty,
+                OrderNumber = kpi.OrderNumber,
+                KpiTitle = kpi.KpiTitle ?? string.Empty,
+                MeasurementUnit = kpi.Kpi?.MeasurementUnit?.Title ?? string.Empty,
+                TargetId = target?.Id,
+                Target = target?.Target ?? 0,
+                Fact = fact?.Value ?? 0,
+                Bonus = fact?.BonusAmount ?? 0
+            };
+        }
+
+        var plannedFact = fact as PlannedKpiFactDto;
+
+        return new PlannedKpiRowModel
+        {
+            Type = kpi.Kpi?.KpiType ?? string.Empty,
             OrderNumber = kpi.OrderNumber,
             KpiTitle = kpi.KpiTitle ?? string.Empty,
             MeasurementUnit = kpi.Kpi?.MeasurementUnit?.Title ?? string.Empty,
             TargetId = target?.Id,
             Target = target?.Target ?? 0,
-            MotivationPart = motivationPart * weight,
+            MotivationPart = motivationPart * kpi.Weight,
             Fact = fact?.Value ?? 0,
-            Achievement = fact?.Achievement ?? 0,
-            BonusPercent = fact?.BonusPercent ?? 0,
+            Achievement = plannedFact?.Achievement ?? 0,
+            BonusPercent = plannedFact?.BonusPercent ?? 0,
             Bonus = fact?.BonusAmount ?? 0
         };
     }

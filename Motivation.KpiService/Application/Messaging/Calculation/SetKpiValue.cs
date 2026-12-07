@@ -3,7 +3,6 @@ using Calabonga.UnitOfWork;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Motivation.Contracts.Dto.CalculateDto;
-using Motivation.Domain.Entities;
 using Motivation.Domain.Entities.Kpis;
 using Motivation.Domain.ValueObjects;
 
@@ -23,28 +22,22 @@ public class SetKpiValue
                 return Operation.Error("DateStart cannot be greater than DateEnd.");
             }
 
-            var repository = unitOfWork
-                .GetRepository<PositionKpi>();
+            var repository = unitOfWork.GetRepository<PositionKpi>();
 
             var positionKpi = await repository.GetFirstOrDefaultAsync(
-                predicate: x => 
-                    x.Id == request.Result.PositionKpiId,
+                predicate: x => x.Id == request.Result.PositionKpiId,
                 include: query => query
-                    .Include(x => x.Position)
-                        .ThenInclude(x => x.MotivationPart)
-                    .Include(x => x.TargetHistory)
-                        .ThenInclude(x => x.KpiFact!)
                     .Include(x => x.TargetHistory)
                         .ThenInclude(x => x.Employee!),
                 trackingType: TrackingType.Tracking);
 
             if (positionKpi is null)
-            { 
+            {
                 return Operation.Error("Position kpi not found!");
             }
 
             var target = positionKpi.TargetHistory
-                .FirstOrDefault(x => 
+                .FirstOrDefault(x =>
                     x.ValidFrom >= request.Result.PeriodFrom
                     && x.ValidTo <= request.Result.PeriodTo
                     && x.Employee.Id == request.Result.EmployeeId);
@@ -54,26 +47,21 @@ public class SetKpiValue
                 return Operation.Error("Target not found!");
             }
 
-            if (target.KpiFact is null)
+            var applyResult = request.Result switch
             {
-                var creationResult = Create(target, positionKpi.Position.MotivationPart, request.Result, positionKpi.Weight);
-                if (!creationResult.Ok)
-                {
-                    return Operation.Error(creationResult.Error);
-                }
-            }
-            else 
+                PlannedKpiCalculationTaskResult planned => ApplyPlannedFact(target, planned),
+                ProgressiveKpiCalculationTaskResult progressive => ApplyProgressiveFact(target, progressive),
+                _ => Operation.Error($"Unsupported calculation result type: {request.Result.GetType().Name}")
+            };
+
+            if (!applyResult.Ok)
             {
-                var editResult = Edit(target, positionKpi.Position.MotivationPart,  request.Result, positionKpi.Weight);
-                if (!editResult.Ok)
-                {
-                    return Operation.Error(editResult.Error);
-                }
+                return Operation.Error(applyResult.Error);
             }
 
             repository.Update(positionKpi);
 
-            var result = await unitOfWork.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync();
 
             if (unitOfWork.Result.Exception is not null)
             {
@@ -83,84 +71,42 @@ public class SetKpiValue
             return true;
         }
 
-        private Operation<bool, string> Create(KpiTarget target, MotivationPart motivationPart, KpiCalculationTaskResult result, WeightValue weight)
+        private static Operation<bool, string> ApplyPlannedFact(
+            KpiTarget target,
+            PlannedKpiCalculationTaskResult result)
         {
             var fact = FactValue.Create(result.Value);
-            if (!fact.Ok)
-            { 
-                return Operation.Error(fact.Error);
-            }
+            if (!fact.Ok) return Operation.Error(fact.Error);
 
-            var achievementValue = AchievementValue.Create(result.Achievement);
-            if (!achievementValue.Ok)
-            {
-                return Operation.Error(achievementValue.Error);
-            }
+            var achievement = AchievementValue.Create(result.Achievement);
+            if (!achievement.Ok) return Operation.Error(achievement.Error);
 
             var bonusPercent = BonusPercentValue.Create(result.BonusPercent);
-            if (!bonusPercent.Ok)
-            {
-                return Operation.Error(bonusPercent.Error);
-            }
+            if (!bonusPercent.Ok) return Operation.Error(bonusPercent.Error);
 
-            var bonus = BonusAmountValue.Create(result.BonusAmount);
-            if (!bonus.Ok)
-            {
-                return Operation.Error(bonus.Error);
-            }
+            var bonusAmount = BonusAmountValue.Create(result.BonusAmount);
+            if (!bonusAmount.Ok) return Operation.Error(bonusAmount.Error);
 
-            var kpiFact = KpiFact.Create(fact.Result, achievementValue.Result, bonusPercent.Result, bonus.Result);
-            if (!kpiFact.Ok)
-            {
-                return Operation.Error(kpiFact.Error);
-            }
+            var created = PlannedKpiFact.Create(fact.Result, achievement.Result, bonusPercent.Result, bonusAmount.Result);
+            if (!created.Ok) return Operation.Error(created.Error);
 
-            var setTarget = target.SetFact(kpiFact.Result);
-            if (!setTarget.Ok)
-            {
-                return Operation.Error(setTarget.Error);
-            }
-
-            return true;
+            return target.SetFact(created.Result);
         }
 
-        private Operation<bool, string> Edit(KpiTarget target, MotivationPart motivationPart, KpiCalculationTaskResult result, WeightValue weight)
+        private static Operation<bool, string> ApplyProgressiveFact(
+            KpiTarget target,
+            ProgressiveKpiCalculationTaskResult result)
         {
-            if(target.KpiFact is null)
-            {
-                return Operation.Error("Fact not found!");
-            }
-
             var fact = FactValue.Create(result.Value);
-            if (!fact.Ok)
-            {
-                return Operation.Error(fact.Error);
-            }
+            if (!fact.Ok) return Operation.Error(fact.Error);
 
-            var achievementValue = AchievementValue.Create(result.Achievement);
-            if (!achievementValue.Ok)
-            {
-                return Operation.Error(achievementValue.Error);
-            }
+            var bonusAmount = BonusAmountValue.Create(result.BonusAmount);
+            if (!bonusAmount.Ok) return Operation.Error(bonusAmount.Error);
 
-            var bonusPercent = BonusPercentValue.Create(result.BonusPercent);
-            if (!bonusPercent.Ok)
-            {
-                return Operation.Error(bonusPercent.Error);
-            }
+            var created = ProgressiveKpiFact.Create(fact.Result, bonusAmount.Result);
+            if (!created.Ok) return Operation.Error(created.Error);
 
-            var bonus = BonusAmountValue.Create(result.BonusAmount);
-            if (!bonus.Ok)
-            {
-                return Operation.Error(bonus.Error);
-            }
-
-            var editFact = target.KpiFact!.Edit(fact.Result, achievementValue.Result, bonusPercent.Result, bonus.Result);
-            if (!editFact.Ok)
-            {
-                return Operation.Error(editFact.Error);
-            }
-            return true;
+            return target.SetFact(created.Result);
         }
     }
 }

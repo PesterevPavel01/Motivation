@@ -5,6 +5,7 @@ using Motivation.KpiCalculator.Core.Interfaces;
 using Motivation.KpiCalculator.Core.Providers;
 using Motivation.KpiCalculator.Core.Services;
 using Motivation.KpiCalculator.Core.Strategies;
+using Motivation.KpiCalculator.Core.Strategies.ResultCalculation;
 
 namespace Motivation.KpiCalculator.Core.Extensions;
 
@@ -13,6 +14,10 @@ public static class ServiceCollectionExtensions
     public static void AddKpiCalculator(this IServiceCollection source)
     {
         source.AddScoped<IHierarchyService, HierarchyService>();
+        source.AddScoped<ISalesCalculationStrategyResolver, SalesCalculationStrategyResolver>();
+        source.AddScoped<IKpiResultCalculationStrategy, StandardKpiResultStrategy>();
+        source.AddScoped<IKpiResultCalculationStrategy, ReversedKpiResultStrategy>();
+        source.AddScoped<IKpiResultCalculationStrategy, ProgressiveKpiResultStrategy>();
         //source.AddScoped<ICalculator, BaseKpiCalculator<CustomerTransactionDto>>();
         //source.AddScoped<IKpiQueryBuilder<CustomerTransactionDto>, BaseKpiQueryBuilder<CustomerTransactionDto>>();
         source.AddScoped<ICalculationStrategy<CustomerTransactionDto>, AmountCalculationStrategy>();

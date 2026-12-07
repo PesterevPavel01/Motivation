@@ -49,25 +49,25 @@ public class GetKpiCalculationPlanQuery
             var tasks = employeePositions
                 .Where (x => x is not null)
                 .Select(x => x.Position.PositionKpiHistory
-                .Where(pk =>
-                    pk.ValidFrom <= request.PeriodTo
-                    && pk.ValidTo >= request.PeriodFrom
-                    && pk.Kpi.KpiType != KpiType.Manual
-                    && pk.TargetHistory
-                        .Any(t => 
-                            t.ValidFrom >= request.PeriodFrom 
-                            && t.ValidTo <= request.PeriodTo)
-                    && pk.Kpi is not null)
-                .Select(pk => pk.MapToCalculationTaskDto(
-                    request.PeriodFrom,
-                    request.PeriodTo,
-                    x.Employee,
-                    x.Position,
-                    pk.TargetHistory!.FirstOrDefault(t =>
-                        t.ValidFrom >= request.PeriodFrom
-                        && t.ValidTo <= request.PeriodTo)!.Id))
-                .Where(x => x is not null)
-                .Select(x => x!))
+                    .Where(pk =>
+                        pk.ValidFrom <= request.PeriodTo
+                        && pk.ValidTo >= request.PeriodFrom
+                        && pk.Kpi.KpiType != KpiType.Manual
+                        && pk.TargetHistory
+                            .Any(t => 
+                                t.ValidFrom >= request.PeriodFrom 
+                                && t.ValidTo <= request.PeriodTo)
+                        && pk.Kpi is not null)
+                    .Select(pk => pk.MapToCalculationTaskDto(
+                        request.PeriodFrom,
+                        request.PeriodTo,
+                        x.Employee,
+                        x.Position,
+                        pk.TargetHistory!.FirstOrDefault(t =>
+                            t.ValidFrom >= request.PeriodFrom
+                            && t.ValidTo <= request.PeriodTo)!.Id))
+                    .Where(x => x is not null)
+                    .Select(x => x!))
                 .SelectMany(x => x)
                 .ToArray();
 

@@ -151,9 +151,10 @@ public class KpiViewModel
             ProductFilter = x.ProductFilter.ToList(),
             ProductStatusFilter = x.ProductStatusFilter.ToList(),
             CompanyFilter = x.CompanyFilter.ToList(),
-            CustomerResponsibleFilter = x.CustomerResponsibleFilter.Any(filter => filter.Title == "default"),
-            ProductResponsibleFilter = x.ProductResponsibleFilter.Any(filter => filter.Title == "default"),
-            SalesResponsibleFilter = x.SalesResponsibleFilter.Any(filter => filter.Title == "default")
+            TargetCompanyFilter = x.TargetCompanyFilter.ToList(),
+            CustomerResponsibleFilter = x.CustomerResponsibleFilter.ToList(),
+            ProductResponsibleFilter = x.ProductResponsibleFilter.ToList(),
+            SalesResponsibleFilter = x.SalesResponsibleFilter.ToList()
         }).ToList();
 
         return true;

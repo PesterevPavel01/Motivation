@@ -4,6 +4,7 @@ using Motivation.AnalyticsCore.Infrastructure.Processors;
 using Motivation.KpiCalculator.Core.Extensions;
 using Motivation.KpiComplexityCalculator.Extensions;
 using Motivation.KpiComplexityCalculator.Models;
+using Motivation.KpiCompanyShareCalculator.Extensions;
 using Motivation.KpiSalesCalculator.Extensions;
 using Motivation.ReceivablesKpiCalculator.Extensions;
 using Motivation.ManualKpiCalculator.Extensions;
@@ -43,6 +44,7 @@ namespace Motivation.KpiCalculationService.Definitions.Common
             builder.Configuration.GetSection("ComplexitySettings"));
             builder.Services.AddKpiCalculator();
             builder.Services.AddSalesKpiCalculator();
+            builder.Services.AddCompanyShareKpiCalculator();
             builder.Services.AddComplexityKpiCalculator();
             builder.Services.AddReceivablesKpiCalculator();
             builder.Services.AddManualKpiCalculator();

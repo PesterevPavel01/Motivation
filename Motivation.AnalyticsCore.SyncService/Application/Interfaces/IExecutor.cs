@@ -1,5 +1,4 @@
 ﻿using Calabonga.OperationResults;
-using Motivation.AnalyticsCore.Contracts.Models;
 
 namespace Motivation.AnaliticsCore.SyncService.Application.Interfaces
 {

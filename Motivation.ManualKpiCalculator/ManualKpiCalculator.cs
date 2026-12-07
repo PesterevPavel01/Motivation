@@ -18,8 +18,9 @@ public class ManualKpiCalculator : BaseKpiCalculator<ManualResultDto>
         IKpiQueryBuilder<ManualResultDto> queryBuilder,
         IEnumerable<ICalculationStrategy<ManualResultDto>> strategies,
         ILogger<BaseKpiCalculator<ManualResultDto>> logger,
-        IBus bus)
-        : base(queryBuilder, logger)
+        IBus bus,
+        IEnumerable<IKpiResultCalculationStrategy> resultStrategies)
+        : base(queryBuilder, logger, resultStrategies)
     {
         _strategies = strategies;
         _logger = logger;

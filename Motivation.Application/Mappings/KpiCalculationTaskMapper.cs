@@ -27,7 +27,9 @@ public static class KpiCalculationTaskMapper
         var kpiFilterModels = filters
             .Select(f =>
                 new KpiFilterDto(
-                    f.Title.Value != "default" ? f.Title.Value : employee.FullName.Value, f.Include, f.KpiFilterType))
+                    f.Title.Value != "default" ? f.Title.Value : employee.FullName.Value,
+                    f.Title.Value == "default" ? true : f.Include,
+                    f.KpiFilterType))
             .ToList();
 
         var target = positionKpi.TargetHistory

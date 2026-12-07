@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Motivation.AnalyticsCore.Contracts\Motivation.AnalyticsCore.Contracts.csproj" />
+    <ProjectReference Include="..\Motivation.Contracts\Motivation.Contracts.csproj" />
+    <ProjectReference Include="..\Motivation.Domain\Motivation.Domain.csproj" />
+    <ProjectReference Include="..\Motivation.KpiCalculator.Core\Motivation.KpiCalculator.Core.csproj" />
+  </ItemGroup>
+
+</Project>

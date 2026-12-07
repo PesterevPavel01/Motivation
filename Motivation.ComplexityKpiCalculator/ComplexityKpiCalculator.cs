@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using Motivation.AnalyticsCore.Contracts.Models;
-using Motivation.AnalyticsCore.Domain.Entities;
 using Motivation.Contracts.Dto.CalculateDto;
 using Motivation.Domain.Enum;
 using Motivation.KpiCalculator.Core;
@@ -9,7 +8,7 @@ using Motivation.KpiCalculator.Core.Interfaces;
 
 namespace Motivation.KpiComplexityCalculator;
 
-public sealed class ComplexityKpiCalculator : BaseKpiCalculator< CustomerTransactionDto>
+public sealed class ComplexityKpiCalculator : BaseKpiCalculator<CustomerTransactionDto>
 {
     private readonly IEnumerable<ICalculationStrategy<CustomerTransactionDto>> _strategies;
     private readonly ILogger<ComplexityKpiCalculator> _logger;
@@ -17,8 +16,9 @@ public sealed class ComplexityKpiCalculator : BaseKpiCalculator< CustomerTransac
     public ComplexityKpiCalculator(
         IKpiQueryBuilder<CustomerTransactionDto> queryBuilder,
         IEnumerable<ICalculationStrategy<CustomerTransactionDto>> strategies,
-        ILogger<ComplexityKpiCalculator> logger)
-        : base(queryBuilder, logger)
+        ILogger<ComplexityKpiCalculator> logger,
+        IEnumerable<IKpiResultCalculationStrategy> resultStrategies)
+        : base(queryBuilder, logger, resultStrategies)
     {
         _strategies = strategies;
         _logger = logger;

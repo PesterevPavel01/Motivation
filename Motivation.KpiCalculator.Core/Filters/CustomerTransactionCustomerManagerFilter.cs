@@ -7,7 +7,7 @@ namespace Motivation.KpiCalculator.Core.Filters;
 
 public class CustomerTransactionCustomerManagerFilter : IFilter<CustomerTransactionDto>
 {
-    private HashSet<string> _managers = null!;
+    private IncludeExcludeSet _managers = null!;
 
     public CustomerTransactionCustomerManagerFilter(){}
 
@@ -17,10 +17,10 @@ public class CustomerTransactionCustomerManagerFilter : IFilter<CustomerTransact
 
     public IEnumerable<CustomerTransactionDto> Apply(IEnumerable<CustomerTransactionDto> models)
     {
-        if(_managers is null)
+        if (_managers is null)
             throw new ArgumentNullException("Managers is null!");
 
-        if (!_managers.Any())
+        if (_managers.IsEmpty)
             return models;
 
         return models
@@ -30,28 +30,14 @@ public class CustomerTransactionCustomerManagerFilter : IFilter<CustomerTransact
 
     public void Initialize(IEnumerable<KpiFilterDto> filters)
     {
-        if (filters is null || !filters.Any())
-        {
-            _managers = [];
-            return;
-        }
-
-        _managers = filters
-            .Select(x => x.Title)
-            .ToHashSet();
+        _managers = IncludeExcludeSet.FromFilters(filters);
     }
 
     public bool IsSatisfiedBy(CustomerTransactionDto entity)
     {
-        if (_managers is null)
+        if (_managers is null || _managers.IsEmpty)
             return true;
 
-        if (!_managers.Any())
-            return true;
-
-        if (entity.Customer?.Manager is null)
-            return false;
-
-        return _managers.Contains(entity.Customer.Manager);
+        return _managers.IsSatisfiedBy(entity.Customer?.Manager);
     }
 }

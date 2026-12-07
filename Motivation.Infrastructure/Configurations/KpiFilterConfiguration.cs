@@ -47,6 +47,7 @@ internal class KpiFilterConfiguration : IEntityTypeConfiguration<KpiFilter>
             .HasValue<KpiFilterCustomerResponsible>(KpiFilterType.CustomerResponsible)
             .HasValue<KpiFilterSalesResponsible>(KpiFilterType.SalesResponsible)
             .HasValue<KpiFilterProductResponsible>(KpiFilterType.ProductResponsible)
-            .HasValue<KpiFilterSupplier>(KpiFilterType.Supplier);
+            .HasValue<KpiFilterSupplier>(KpiFilterType.Supplier)
+            .HasValue<KpiFilterTargetCompany>(KpiFilterType.TargetCompany);
     }
 }

@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using Motivation.HRWeb.Application
 @using Motivation.HRWeb.Components.Pages.HomePage.Components
+@using Motivation.HRWeb.Components.Pages.HomePage.Models
 @using Motivation.HRWeb.Components.Pages.HomePage.ViewModels
 @inject HomeViewModel HomeViewModel
 @inject FilterViewModel FilterViewModel
@@ -89,11 +90,12 @@ else
                     <tbody>
                         @foreach (var row in HomeViewModel.KpiTableData)
                         {
+                            var plannedRow = row as PlannedKpiRowModel;
                             <tr>
                                 <td class="py-1">@row.KpiTitle</td>
                                 <td class="py-1">@row.MeasurementUnit</td>
                                 <td class="py-1 text-center">@ValueFormatter.FormatValue(row.Target)</td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(row.MotivationPart)</td>
+                                <td class="py-1 text-center">@ValueFormatter.FormatValue(plannedRow?.MotivationPart)</td>
                                 <td class="py-1 text-center">
                                     @if (row.IsManual && row.TargetId is not null)
                                     {
@@ -106,8 +108,8 @@ else
                                         <span>@ValueFormatter.FormatValue(row.Fact)</span>
                                     }
                                 </td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(row.Achievement)</td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(row.BonusPercent)</td>
+                                <td class="py-1 text-center">@ValueFormatter.FormatValue(plannedRow?.Achievement)</td>
+                                <td class="py-1 text-center">@ValueFormatter.FormatValue(plannedRow?.BonusPercent)</td>
                                 <td class="py-1 text-center">@ValueFormatter.FormatValue(row.Bonus)</td>
                             </tr>
                         }

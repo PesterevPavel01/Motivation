@@ -16,8 +16,9 @@ public class ReceivablesKpiCalculator : BaseKpiCalculator<ReceivableDto>
     public ReceivablesKpiCalculator(
         IKpiQueryBuilder<ReceivableDto> queryBuilder,
         IEnumerable<ICalculationStrategy<ReceivableDto>> strategies,
-        ILogger<BaseKpiCalculator<ReceivableDto>> logger)
-        : base(queryBuilder, logger)
+        ILogger<BaseKpiCalculator<ReceivableDto>> logger,
+        IEnumerable<IKpiResultCalculationStrategy> resultStrategies)
+        : base(queryBuilder, logger, resultStrategies)
     {
         _strategies = strategies;
         _logger = logger;

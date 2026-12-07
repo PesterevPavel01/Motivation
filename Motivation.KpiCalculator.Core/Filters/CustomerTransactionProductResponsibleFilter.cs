@@ -8,7 +8,7 @@ namespace Motivation.KpiCalculator.Core.Filters;
 
 public class CustomerTransactionProductResponsibleFilter : IFilter<CustomerTransactionDto>
 {
-    private HashSet<string> _purchasers = null!;
+    private IncludeExcludeSet _purchasers = null!;
 
     public CustomerTransactionProductResponsibleFilter()
     { }
@@ -19,10 +19,10 @@ public class CustomerTransactionProductResponsibleFilter : IFilter<CustomerTrans
 
     public IEnumerable<CustomerTransactionDto> Apply(IEnumerable<CustomerTransactionDto> models)
     {
-        if(_purchasers is null)
+        if (_purchasers is null)
             throw new ArgumentNullException("Purchasers is null!");
 
-        if (!_purchasers.Any())
+        if (_purchasers.IsEmpty)
             return models;
 
         return models
@@ -33,21 +33,9 @@ public class CustomerTransactionProductResponsibleFilter : IFilter<CustomerTrans
 
     public void Initialize(IEnumerable<KpiFilterDto> filters)
     {
-        if (filters is null || !filters.Any())
-        {
-            _purchasers = [];
-            return;
-        }
-
-        _purchasers = filters
-            .Select(x => x.Title)
-            .ToHashSet();
+        _purchasers = IncludeExcludeSet.FromFilters(filters);
     }
 
     private bool IsSatisfiedBy(TransactionProductDto model)
-    {
-        return 
-            model.Product?.Purchaser is not null 
-            && _purchasers.Contains(model.Product.Purchaser);
-    }
+        => _purchasers.IsSatisfiedBy(model.Product?.Purchaser);
 }

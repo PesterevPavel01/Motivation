@@ -1,4 +1,6 @@
 ﻿@using Mediator
+@using Motivation.Application.Mappings
+@using Motivation.Domain.Enum
 @using Motivation.HRWeb.Components.Pages.KpiPage.Components
 @using Motivation.HRWeb.Components.Pages.KpiPage.Models
 @using Motivation.HRWeb.Components.Pages.KpiPage.ViewModels
@@ -67,25 +69,91 @@
                             </select>
                         </div>
                     </div>
+
+                    @if (EditViewModel.KpiType == KpiType.CompanyShareInTotalSales.ToRussianString())
+                    {
+                        <div class="p-2 my-2 border border-primary rounded bg-light">
+                            <KpiFilter Title="Целевые организации (делимое)"
+                                       AddButtonText="Добавить организацию"
+                                       IdPrefix="tcomp"
+                                       Items="EditViewModel.TargetCompanyFilter"
+                                       OnAdd="EditViewModel.AddTargetCompanyFilter"
+                                       OnRemove="EditViewModel.RemoveTargetCompanyFilter" />
+                        </div>
+                    }
+
                     <div class="g-2 mt-2 d-flex flex-column">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" @bind="EditViewModel.CustomerResponsibleFilter" id="customerResponsibleFilter" />
-                            <label class="form-check-label small" for="customerResponsibleFilter">
-                                фильтр по клиентам менеджера
-                            </label>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.CustomerResponsibleFilter" id="customerResponsibleFilter" />
+                                <label class="form-check-label small" for="customerResponsibleFilter">
+                                    фильтр по клиентам менеджера
+                                </label>
+                            </div>
+                            @if (EditViewModel.CustomerResponsibleFilter)
+                            {
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" @onclick="EditViewModel.ToggleCustomerResponsibleGroup">
+                                    По группе сотрудников
+                                </button>
+                            }
                         </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" @bind="EditViewModel.SalesResponsibleFilter" id="salesResponsibleFilter" />
-                            <label class="form-check-label small" for="salesResponsibleFilter">
-                                Фильтр по ответственному за продажу
-                            </label>
+                        @if (EditViewModel.CustomerResponsibleFilter && EditViewModel.ShowCustomerResponsibleGroup)
+                        {
+                            <KpiFilter Title="Сотрудники (фильтр по клиентам менеджера)"
+                                       AddButtonText="Добавить сотрудника"
+                                       IdPrefix="custresp"
+                                       Items="EditViewModel.CustomerResponsibleItems"
+                                       OnAdd="EditViewModel.AddCustomerResponsibleItem"
+                                       OnRemove="EditViewModel.RemoveCustomerResponsibleItem" />
+                        }
+
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.SalesResponsibleFilter" id="salesResponsibleFilter" />
+                                <label class="form-check-label small" for="salesResponsibleFilter">
+                                    Фильтр по ответственному за продажу
+                                </label>
+                            </div>
+                            @if (EditViewModel.SalesResponsibleFilter)
+                            {
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" @onclick="EditViewModel.ToggleSalesResponsibleGroup">
+                                    По группе сотрудников
+                                </button>
+                            }
                         </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" @bind="EditViewModel.ProductResponsibleFilter" id="productResponsibleFilter" />
-                            <label class="form-check-label small" for="productResponsibleFilter">
-                                Фильтр по ответственному за закуп
-                            </label>
+                        @if (EditViewModel.SalesResponsibleFilter && EditViewModel.ShowSalesResponsibleGroup)
+                        {
+                            <KpiFilter Title="Сотрудники (ответственный за продажу)"
+                                       AddButtonText="Добавить сотрудника"
+                                       IdPrefix="salesresp"
+                                       Items="EditViewModel.SalesResponsibleItems"
+                                       OnAdd="EditViewModel.AddSalesResponsibleItem"
+                                       OnRemove="EditViewModel.RemoveSalesResponsibleItem" />
+                        }
+
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.ProductResponsibleFilter" id="productResponsibleFilter" />
+                                <label class="form-check-label small" for="productResponsibleFilter">
+                                    Фильтр по ответственному за закуп
+                                </label>
+                            </div>
+                            @if (EditViewModel.ProductResponsibleFilter)
+                            {
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" @onclick="EditViewModel.ToggleProductResponsibleGroup">
+                                    По группе сотрудников
+                                </button>
+                            }
                         </div>
+                        @if (EditViewModel.ProductResponsibleFilter && EditViewModel.ShowProductResponsibleGroup)
+                        {
+                            <KpiFilter Title="Сотрудники (ответственный за закуп)"
+                                       AddButtonText="Добавить сотрудника"
+                                       IdPrefix="prodresp"
+                                       Items="EditViewModel.ProductResponsibleItems"
+                                       OnAdd="EditViewModel.AddProductResponsibleItem"
+                                       OnRemove="EditViewModel.RemoveProductResponsibleItem" />
+                        }
                     </div>
 
                     <KpiFilter Title="Фильтр Клиенты"

@@ -28,7 +28,8 @@ public static class KpiFilterMapper
         IEnumerable<KpiFilterDto> customerResponsibleFilter,
         IEnumerable<KpiFilterDto> productResponsibleFilter,
         IEnumerable<KpiFilterDto> salesResponsibleFilter,
-        IEnumerable<KpiFilterDto> productStatusesFilter)
+        IEnumerable<KpiFilterDto> productStatusesFilter,
+        IEnumerable<KpiFilterDto>? targetCompanyFilter = null)
     {
         List<KpiFilter> kpiFilters = [];
 
@@ -98,6 +99,15 @@ public static class KpiFilterMapper
         if (productStatusesFilter.Any())
         {
             var filters = CreateFilters(productStatusesFilter, KpiFilterProductStatus.Create);
+            if (!filters.Ok)
+            {
+                return Operation.Error(filters.Error);
+            }
+            kpiFilters.AddRange(filters.Result);
+        }
+        if (targetCompanyFilter is not null && targetCompanyFilter.Any())
+        {
+            var filters = CreateFilters(targetCompanyFilter, KpiFilterTargetCompany.Create);
             if (!filters.Ok)
             {
                 return Operation.Error(filters.Error);

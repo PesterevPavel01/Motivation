@@ -34,9 +34,9 @@ public abstract class BaseKpiQueryBuilder<TDto> : IKpiQueryBuilder<TDto>
             if (filters is null || !filters.Any())
             {
                 specification.Initialize([]);
-                return this;
+                continue;
             }
-            specification.Initialize(filters.Where(x => x.Type == specification.FilterType).ToList());
+            specification.Initialize([.. filters.Where(x => x.Type == specification.FilterType)]);
         }
         return this;
     }

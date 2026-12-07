@@ -15,6 +15,7 @@ public static class KpiMapper
             KpiType.Complexity => (ComplexityKpi)source,
             KpiType.Receivables => (ReceivablesKpi)source,
             KpiType.Manual => (ManualKpi)source,
+            KpiType.CompanyShareInTotalSales => (CompanyShareInTotalSalesKpi)source,
             _ => throw new ArgumentOutOfRangeException(nameof(source.KpiType), $"Unknown KPI type: {source.KpiType}")
         };
     }
@@ -41,7 +42,8 @@ public static class KpiMapper
             ProductStatusFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.ProductStatus).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.ProductStatus)),
             CustomerResponsibleFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.CustomerResponsible).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.CustomerResponsible)),
             ProductResponsibleFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.ProductResponsible).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.ProductResponsible)),
-            SalesResponsibleFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.SalesResponsible).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.SalesResponsible))
+            SalesResponsibleFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.SalesResponsible).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.SalesResponsible)),
+            TargetCompanyFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.TargetCompany).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.TargetCompany))
         };
     }
 }

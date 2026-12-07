@@ -39,9 +39,7 @@ public class KpiTargetAddedOrChangedDomainEventHandler : INotificationHandler<Kp
                     .Include(x => x.Kpi)
                         .ThenInclude(x => x.MeasurementUnit)
                     .Include(x => x.TargetHistory)
-                        .ThenInclude(x => x.Employee)
-                    .Include(x => x.TargetHistory)
-                        .ThenInclude(x => x.KpiFact!),
+                        .ThenInclude(x => x.Employee),
                 trackingType: TrackingType.NoTracking);
 
         if (positionKpi is null)
