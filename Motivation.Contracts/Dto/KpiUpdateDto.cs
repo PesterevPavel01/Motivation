@@ -8,6 +8,7 @@ public sealed record KpiUpdateDto()
     public required string Abbreviation { get; set; }
     public required string CalculationType { get; set; }
     public required string MeasurementUnitCode { get; set; }
+    public string? ExternalSourceKey { get; set; }
     public IEnumerable<KpiFilterDto> CustomerFilter { get; set; } = [];
     public IEnumerable<KpiFilterDto> SupplierFilter { get; set; } = [];
     public IEnumerable<KpiFilterDto> ProductFilter { get; set; } = [];

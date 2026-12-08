@@ -10,5 +10,6 @@ public enum KpiType
     Upd,
     CompanyShareInTotalSales,
     PercentageOfSales,
-    BonusPerSalesUnit
+    BonusPerSalesUnit,
+    ExternalSource
 }

@@ -158,6 +158,24 @@ public class PutKpi
                         return Operation.Error(updateCompanyShareResult.Error);
                     break;
 
+                case ExternalSourceKpi externalSourceKpi:
+                    var sourceKeyResult = ExternalSourceKeyValue.Create(kpiRequest.Model.ExternalSourceKey ?? string.Empty);
+                    if (!sourceKeyResult.Ok)
+                        return Operation.Error(sourceKeyResult.Error);
+
+                    var updateExternalResult = externalSourceKpi.Update(
+                        title: title.Result,
+                        code: codeResult.Result,
+                        calculationType: calculationType.Result,
+                        abbreviation: abbreviation.Result,
+                        measurementUnit: measurementUnit,
+                        externalSourceKey: sourceKeyResult.Result
+                    );
+
+                    if (!updateExternalResult.Ok)
+                        return Operation.Error(updateExternalResult.Error);
+                    break;
+
                 default:
                     return Operation.Error($"Unsupported KPI type: {concreteKpi.KpiType}");
             }

@@ -10,6 +10,7 @@ public class KpiRowModel
     public string CalculationType { get; set; } = string.Empty;
     public MeasurementUnitModel MeasurementUnit { get; set; } = null!;
     public string KpiType { get; set; } = null!;
+    public string? ExternalSourceKey { get; set; }
 
     public List<KpiFilterDto> CustomerResponsibleFilter { get; set; } = [];
     public List<KpiFilterDto> SalesResponsibleFilter { get; set; } = [];

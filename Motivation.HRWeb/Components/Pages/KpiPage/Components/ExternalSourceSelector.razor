@@ -1,0 +1,19 @@
+@using Motivation.Contracts.Constants
+
+<div class="p-2 my-2 border border-primary rounded bg-light">
+    <label class="form-label small fw-bold">Внешний источник данных</label>
+    <select class="form-select form-select-sm" @bind="SelectedKey" @bind:after="NotifyChanged">
+        <option value="">-- Выберите внешний источник --</option>
+        @foreach (var option in ExternalSourceKeys.All)
+        {
+            <option value="@option.Key">@option.Title</option>
+        }
+    </select>
+</div>
+
+@code {
+    [Parameter] public string? SelectedKey { get; set; }
+    [Parameter] public EventCallback<string?> SelectedKeyChanged { get; set; }
+
+    private Task NotifyChanged() => SelectedKeyChanged.InvokeAsync(SelectedKey);
+}

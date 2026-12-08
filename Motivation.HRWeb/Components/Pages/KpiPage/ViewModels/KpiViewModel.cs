@@ -146,6 +146,7 @@ public class KpiViewModel
             CalculationType = x.CalculationType,
             MeasurementUnit = new MeasurementUnitModel { Code = x.MeasurementUnit.Code, Title = x.MeasurementUnit.Title },
             KpiType = x.KpiType,
+            ExternalSourceKey = x.ExternalSourceKey,
             CustomerFilter = x.CustomerFilter.ToList(),
             SupplierFilter = x.SupplierFilter.ToList(),
             ProductFilter = x.ProductFilter.ToList(),

@@ -5,6 +5,8 @@ using Motivation.KpiCalculator.Core.Extensions;
 using Motivation.KpiComplexityCalculator.Extensions;
 using Motivation.KpiComplexityCalculator.Models;
 using Motivation.KpiCompanyShareCalculator.Extensions;
+using Motivation.KpiExternalSourceCalculator.Extensions;
+using Motivation.KpiMySqlProviders.Extensions;
 using Motivation.KpiSalesCalculator.Extensions;
 using Motivation.ReceivablesKpiCalculator.Extensions;
 using Motivation.ManualKpiCalculator.Extensions;
@@ -45,6 +47,8 @@ namespace Motivation.KpiCalculationService.Definitions.Common
             builder.Services.AddKpiCalculator();
             builder.Services.AddSalesKpiCalculator();
             builder.Services.AddCompanyShareKpiCalculator();
+            builder.Services.AddExternalSourceKpiCalculator();
+            builder.Services.AddMySqlKpiProviders();
             builder.Services.AddComplexityKpiCalculator();
             builder.Services.AddReceivablesKpiCalculator();
             builder.Services.AddManualKpiCalculator();

@@ -155,6 +155,24 @@ public class PostKpi
                     kpi = createCompanyShareResult.Result;
                     break;
 
+                case KpiType.ExternalSource:
+                    var sourceKeyResult = ExternalSourceKeyValue.Create(kpiRequest.Model.ExternalSourceKey ?? string.Empty);
+                    if (!sourceKeyResult.Ok)
+                        return Operation.Error(sourceKeyResult.Error);
+
+                    var createExternalResult = ExternalSourceKpi.Create(
+                        title: title.Result,
+                        code: codeResult.Result,
+                        abbreviation: abbreviation.Result,
+                        calculationType: calculationType.Result,
+                        measurementUnit: measurementUnit,
+                        externalSourceKey: sourceKeyResult.Result
+                    );
+                    if (!createExternalResult.Ok)
+                        return Operation.Error(createExternalResult.Error);
+                    kpi = createExternalResult.Result;
+                    break;
+
                 default:
                     return Operation.Error($"Unsupported KPI type!");
             }

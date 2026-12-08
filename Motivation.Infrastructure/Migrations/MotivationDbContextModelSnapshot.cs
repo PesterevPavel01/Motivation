@@ -296,6 +296,10 @@ namespace Motivation.Infrastructure.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("KpiFact")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("KpiFact");
+
                     b.Property<Guid>("PositionKpiId")
                         .HasColumnType("uuid");
 
@@ -501,11 +505,30 @@ namespace Motivation.Infrastructure.Migrations
                     b.ToTable("standard_hours", (string)null);
                 });
 
+            modelBuilder.Entity("Motivation.Domain.Entities.Kpis.CompanyShareInTotalSalesKpi", b =>
+                {
+                    b.HasBaseType("Motivation.Domain.Entities.Kpis.Kpi");
+
+                    b.HasDiscriminator().HasValue(6);
+                });
+
             modelBuilder.Entity("Motivation.Domain.Entities.Kpis.ComplexityKpi", b =>
                 {
                     b.HasBaseType("Motivation.Domain.Entities.Kpis.Kpi");
 
                     b.HasDiscriminator().HasValue(1);
+                });
+
+            modelBuilder.Entity("Motivation.Domain.Entities.Kpis.ExternalSourceKpi", b =>
+                {
+                    b.HasBaseType("Motivation.Domain.Entities.Kpis.Kpi");
+
+                    b.Property<string>("ExternalSourceKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasDiscriminator().HasValue(9);
                 });
 
             modelBuilder.Entity("Motivation.Domain.Entities.Kpis.ManualKpi", b =>
@@ -585,6 +608,13 @@ namespace Motivation.Infrastructure.Migrations
                     b.HasDiscriminator().HasValue(7);
                 });
 
+            modelBuilder.Entity("Motivation.Domain.Entities.Kpis.KpiFilterTargetCompany", b =>
+                {
+                    b.HasBaseType("Motivation.Domain.Entities.Kpis.KpiFilter");
+
+                    b.HasDiscriminator().HasValue(8);
+                });
+
             modelBuilder.Entity("Motivation.Domain.Entities.Deduction", b =>
                 {
                     b.HasOne("Motivation.Domain.Entities.EmployeePosition", "EmployeePosition")
@@ -641,9 +671,7 @@ namespace Motivation.Infrastructure.Migrations
 
                             b1.ToTable("employee_positions");
 
-                            b1
-                                .ToJson("ActualHoursHistory")
-                                .HasColumnType("jsonb");
+                            b1.ToJson("ActualHoursHistory");
 
                             b1.WithOwner()
                                 .HasForeignKey("EmployeePositionId");
@@ -701,38 +729,7 @@ namespace Motivation.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Motivation.Domain.Entities.Kpis.KpiFact", "KpiFact", b1 =>
-                        {
-                            b1.Property<Guid>("KpiTargetId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<decimal>("Achievement")
-                                .HasColumnType("numeric");
-
-                            b1.Property<decimal>("BonusAmount")
-                                .HasColumnType("numeric");
-
-                            b1.Property<decimal>("BonusPercent")
-                                .HasColumnType("numeric");
-
-                            b1.Property<decimal>("Fact")
-                                .HasColumnType("numeric");
-
-                            b1.HasKey("KpiTargetId");
-
-                            b1.ToTable("kpi_targets");
-
-                            b1
-                                .ToJson("KpiFact")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("KpiTargetId");
-                        });
-
                     b.Navigation("Employee");
-
-                    b.Navigation("KpiFact");
 
                     b.Navigation("PositionKpi");
                 });
@@ -773,9 +770,7 @@ namespace Motivation.Infrastructure.Migrations
 
                             b1.ToTable("positions");
 
-                            b1
-                                .ToJson("MotivationPart")
-                                .HasColumnType("jsonb");
+                            b1.ToJson("MotivationPart");
 
                             b1.WithOwner()
                                 .HasForeignKey("PositionId");

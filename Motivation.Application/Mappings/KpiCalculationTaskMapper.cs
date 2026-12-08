@@ -66,7 +66,10 @@ public static class KpiCalculationTaskMapper
             KpiType = kpi.KpiType.ToString(),
 
             KpiFilters = kpiFilterModels,
-            ManualResult = manualResiult
+            ManualResult = manualResiult,
+            EmployeeFullName = employee.FullName.Value,
+            TargetValidTo = target.ValidTo,
+            ExternalSourceKey = (kpi as ExternalSourceKpi)?.ExternalSourceKey?.Value
         };
     }
 }

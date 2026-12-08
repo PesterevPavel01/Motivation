@@ -16,6 +16,7 @@ public static class KpiMapper
             KpiType.Receivables => (ReceivablesKpi)source,
             KpiType.Manual => (ManualKpi)source,
             KpiType.CompanyShareInTotalSales => (CompanyShareInTotalSalesKpi)source,
+            KpiType.ExternalSource => (ExternalSourceKpi)source,
             _ => throw new ArgumentOutOfRangeException(nameof(source.KpiType), $"Unknown KPI type: {source.KpiType}")
         };
     }
@@ -34,6 +35,7 @@ public static class KpiMapper
             Abbreviation = source.Abbreviation.Value,
             CalculationType = source.CalculationType.ToRussianString(),
             KpiType = source.KpiType.ToRussianString(),
+            ExternalSourceKey = (source as ExternalSourceKpi)?.ExternalSourceKey?.Value,
             MeasurementUnit = source.MeasurementUnit.MapToDto()!,
             CustomerFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.Customer).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.Customer)),
             SupplierFilter = source.Filters.Where(x => x.KpiFilterType == KpiFilterType.Supplier).Select(x => new KpiFilterDto(x.Title.Value, x.Include, KpiFilterType.Supplier)),
@@ -63,6 +65,7 @@ public static class KpiTypeMapper
             KpiType.PercentageOfSales => "Процент от продаж",
             KpiType.BonusPerSalesUnit => "Бонус за продажу",
             KpiType.CompanyShareInTotalSales => "Доля организации в общих продажах предприятия",
+            KpiType.ExternalSource => "Внешний источник",
             _ => type.ToString()
         };
     }
@@ -80,6 +83,7 @@ public static class KpiTypeMapper
             "Процент от продаж" => KpiType.PercentageOfSales,
             "Бонус за продажу" => KpiType.BonusPerSalesUnit,
             "Доля организации в общих продажах предприятия" => KpiType.CompanyShareInTotalSales,
+            "Внешний источник" => KpiType.ExternalSource,
             _ => Operation.Error($"Unknown kpi type: {type}")
         };
     }

@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Motivation.Domain.Entities;
 using Motivation.Domain.Entities.Kpis;
 using Motivation.Domain.Enum;
 using Motivation.Domain.ValueObjects;
@@ -50,7 +49,8 @@ internal class KpiConfiguration : EntityConfiguration<Kpi>
             .HasValue<ComplexityKpi>(KpiType.Complexity)
             .HasValue<ReceivablesKpi>(KpiType.Receivables)
             .HasValue<ManualKpi>(KpiType.Manual)
-            .HasValue<CompanyShareInTotalSalesKpi>(KpiType.CompanyShareInTotalSales);
+            .HasValue<CompanyShareInTotalSalesKpi>(KpiType.CompanyShareInTotalSales)
+            .HasValue<ExternalSourceKpi>(KpiType.ExternalSource);
     }
 
     protected override string TableName()

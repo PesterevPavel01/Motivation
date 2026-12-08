@@ -16,4 +16,7 @@ public sealed class KpiCalculationTask
     public decimal Target { get; set; }
     public IEnumerable<KpiFilterDto> KpiFilters { get; set; } = [];
     public ManualResultDto? ManualResult { get; set; }
+    public string? EmployeeFullName { get; set; }
+    public DateTime? TargetValidTo { get; set; }
+    public string? ExternalSourceKey { get; set; }
 }

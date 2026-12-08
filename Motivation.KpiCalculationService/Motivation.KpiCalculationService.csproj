@@ -45,6 +45,8 @@
 	  <ProjectReference Include="..\Motivation.Application\Motivation.Application.csproj" />
 	  <ProjectReference Include="..\Motivation.ComplexityKpiCalculator\Motivation.BasketComplexityKpiCalculator.csproj" />
 	  <ProjectReference Include="..\Motivation.Kpi.CompanyShareInTotalSales\Motivation.KpiCompanyShareCalculator.csproj" />
+	  <ProjectReference Include="..\Motivation.Kpi.ExternalSource\Motivation.KpiExternalSourceCalculator.csproj" />
+	  <ProjectReference Include="..\Motivation.Kpi.MySql\Motivation.KpiMySqlProviders.csproj" />
 	  <ProjectReference Include="..\Motivation.Kpi.Sales\Motivation.KpiSalesCalculator.csproj" />
 	  <ProjectReference Include="..\Motivation.KpiCalculator.Core\Motivation.KpiCalculator.Core.csproj" />
 	  <ProjectReference Include="..\Motivation.ManualKpiCalculator\Motivation.ManualKpiCalculator.csproj" />

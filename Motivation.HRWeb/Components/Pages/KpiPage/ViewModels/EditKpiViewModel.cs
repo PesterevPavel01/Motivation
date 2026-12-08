@@ -20,6 +20,7 @@ public class EditKpiViewModel
     public string CalculationType { get; set; } = string.Empty;
     public MeasurementUnitModel MeasurementUnit { get; set; } = null!;
     public string KpiType { get; set; } = string.Empty;
+    public string? ExternalSourceKey { get; set; }
 
     private bool _customerResponsibleFilter;
     public bool CustomerResponsibleFilter
@@ -154,6 +155,7 @@ public class EditKpiViewModel
             viewModel.CalculationType = kpi.CalculationType;
             viewModel.MeasurementUnit = new MeasurementUnitModel() {Title = kpi.MeasurementUnit.Title, Code = kpi.MeasurementUnit.Code};
             viewModel.KpiType = kpi.KpiType;
+            viewModel.ExternalSourceKey = kpi.ExternalSourceKey;
             viewModel.CustomerFilter = kpi.CustomerFilter.Select(x => new KpiFilterItemModel { Title = x.Title, Include = x.Include }).ToList();
             viewModel.SupplierFilter = kpi.SupplierFilter.Select(x => new KpiFilterItemModel { Title = x.Title, Include = x.Include }).ToList();
             viewModel.ProductFilter = kpi.ProductFilter.Select(x => new KpiFilterItemModel { Title = x.Title, Include = x.Include }).ToList();
@@ -177,6 +179,7 @@ public class EditKpiViewModel
             viewModel.CalculationType = string.Empty;
             viewModel.MeasurementUnit = new ();
             viewModel.KpiType = string.Empty;
+            viewModel.ExternalSourceKey = null;
             viewModel.CustomerFilter.Clear();
             viewModel.SupplierFilter.Clear();
             viewModel.ProductFilter.Clear();
@@ -246,6 +249,7 @@ public class EditKpiViewModel
         if (string.IsNullOrWhiteSpace(CalculationType)) { ErrorMessage = "Поле 'Порядок расчета' обязательное."; return false; }
         if (string.IsNullOrWhiteSpace(MeasurementUnit.Code)) { ErrorMessage = "Поле 'Единица измерения' обязательное."; return false; }
         if (string.IsNullOrWhiteSpace(KpiType)) { ErrorMessage = "Поле 'Тип' обязательное."; return false; }
+        if (KpiType == Motivation.Domain.Enum.KpiType.ExternalSource.ToRussianString() && string.IsNullOrWhiteSpace(ExternalSourceKey)) { ErrorMessage = "Поле 'Внешний источник данных' обязательное."; return false; }
         if (KpiType == Motivation.Domain.Enum.KpiType.CompanyShareInTotalSales.ToRussianString() && !TargetCompanyFilter.Any(x => !string.IsNullOrWhiteSpace(x.Title))) { ErrorMessage = "Поле 'Целевые организации (делимое)' обязательное."; return false; }
         if (CustomerResponsibleFilter && !CustomerResponsibleItems.Any(x => !string.IsNullOrWhiteSpace(x.Title))) { ErrorMessage = "Для 'фильтр по клиентам менеджера' добавьте хотя бы одного сотрудника или 'default'."; return false; }
         if (SalesResponsibleFilter && !SalesResponsibleItems.Any(x => !string.IsNullOrWhiteSpace(x.Title))) { ErrorMessage = "Для 'Фильтр по ответственному за продажу' добавьте хотя бы одного сотрудника или 'default'."; return false; }
