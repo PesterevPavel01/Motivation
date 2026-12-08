@@ -18,6 +18,7 @@ public static class ServiceCollectionExtensions
         source.AddScoped<IKpiResultCalculationStrategy, StandardKpiResultStrategy>();
         source.AddScoped<IKpiResultCalculationStrategy, ReversedKpiResultStrategy>();
         source.AddScoped<IKpiResultCalculationStrategy, ProgressiveKpiResultStrategy>();
+        source.AddScoped<IKpiResultCalculationStrategy, FixedRatePerUnitResultStrategy>();
         //source.AddScoped<ICalculator, BaseKpiCalculator<CustomerTransactionDto>>();
         //source.AddScoped<IKpiQueryBuilder<CustomerTransactionDto>, BaseKpiQueryBuilder<CustomerTransactionDto>>();
         source.AddScoped<ICalculationStrategy<CustomerTransactionDto>, AmountCalculationStrategy>();

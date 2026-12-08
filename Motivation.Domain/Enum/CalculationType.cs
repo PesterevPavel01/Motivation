@@ -4,5 +4,6 @@ public enum CalculationType
 {
     Standard,
     Reversed,
-    Progressive
+    Progressive,
+    FixedRatePerUnit
 }

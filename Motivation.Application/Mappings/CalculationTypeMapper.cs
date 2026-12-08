@@ -12,6 +12,7 @@ public static class CalculationTypeMapper
             "стандарт" => CalculationType.Standard,
             "обратный" => CalculationType.Reversed,
             "сдельный" => CalculationType.Progressive,
+            "сдельный за ед." => CalculationType.FixedRatePerUnit,
             _ => Operation.Error($"Unknown calculation type: {calculationType}")
         };
     }
@@ -26,6 +27,7 @@ public static class CalculationTypeExtensions
             CalculationType.Standard => "стандарт",
             CalculationType.Reversed => "обратный",
             CalculationType.Progressive => "сдельный",
+            CalculationType.FixedRatePerUnit => "сдельный за ед.",
             _ => type.ToString()
         };
     }

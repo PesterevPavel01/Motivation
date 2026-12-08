@@ -13,7 +13,8 @@ public static class KpiRowModelMapper
         decimal motivationPart)
     {
         var fact = target?.Fact;
-        var isProgressive = kpi.Kpi?.CalculationType == CalculationType.Progressive.ToRussianString();
+        var isProgressive = kpi.Kpi?.CalculationType == CalculationType.Progressive.ToRussianString()
+            || kpi.Kpi?.CalculationType == CalculationType.FixedRatePerUnit.ToRussianString();
 
         if (isProgressive)
         {
