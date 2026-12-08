@@ -34,7 +34,7 @@ public abstract class BaseApiClient
      
         var token = await _httpContextAccessor.HttpContext!.GetTokenAsync("access_token");
         if (string.IsNullOrWhiteSpace(token))
-            return Operation.Error("Access token is missing.");
+            throw new RedirectToLoginException();
 
         var baseUrl = _configuration[$"Services:{_serviceName}"];
         if (string.IsNullOrWhiteSpace(baseUrl))
