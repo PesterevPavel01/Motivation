@@ -102,6 +102,8 @@ namespace Motivation.HRService.Definitions.Authorizations
 
                 options.AddPolicy("Administrator", policy =>
                     policy.RequireRole("Administrator"));
+                options.AddPolicy(AppData.PolicyReadAccess, policy =>
+                    policy.RequireRole(AppData.SystemAdministratorRoleName, AppData.ManagerRoleName));
                 options.AddPolicy("Constructor", policy =>
                     policy.RequireRole("Administrator", "constructor"));
             });

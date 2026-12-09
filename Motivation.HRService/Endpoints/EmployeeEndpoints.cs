@@ -145,7 +145,7 @@ namespace Motivation.HRService.Endpoints
                     return Results.BadRequest(result.Error);
                 return Results.Ok(result.Result);
             })
-            .RequireAuthorization(AppData.SystemAdministratorRoleName)
+            .RequireAuthorization(AppData.PolicyReadAccess)
             .Produces(200)
             .ProducesProblem(401)
             .WithOpenApi();
@@ -158,7 +158,7 @@ namespace Motivation.HRService.Endpoints
                     return Results.BadRequest(result.Error);
                 return Results.Ok(result.Result);
             })
-            .RequireAuthorization(AppData.SystemAdministratorRoleName)
+            .RequireAuthorization(AppData.PolicyReadAccess)
             .Produces(200)
             .ProducesProblem(401)
             .WithOpenApi();
