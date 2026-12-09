@@ -1,4 +1,8 @@
-﻿<div class="nav-menu @(IsCollapsed ? "collapsed" : "")">
+﻿@using Motivation.HRWeb.Application.Navigation
+@using Motivation.HRWeb.Components.Layout.Models
+@inject INavMenuProvider MenuProvider
+
+<div class="nav-menu @(IsCollapsed ? "collapsed" : "")">
     <div class="top-row ps-3 navbar navbar-dark">
         <div class="container-fluid d-flex justify-content-between align-items-center">
             <a class="navbar-brand d-flex align-items-center" href="">
@@ -14,81 +18,37 @@
 
     <div class="nav-scrollable">
         <nav class="nav flex-column gap-1">
-            <div class="nav-item p-2">
-                <NavLink class="nav-link d-flex align-items-center" href="" Match="NavLinkMatch.All">
-                    <i class="bi bi-house-door-fill fs-5 me-0" aria-hidden="true"></i>
-                    <span class="link-text ps-3">Матрица</span>
-                </NavLink>
-            </div>
+            @RenderItems(MenuProvider.PublicItems)
 
             <AuthorizeView>
-                <div class="nav-item p-2">
-                    <NavLink class="nav-link d-flex align-items-center" href="employees">
-                        <i class="bi bi-person fs-5 me-0" aria-hidden="true"></i>
-                        <span class="link-text ps-3">Сотрудники</span>
-                    </NavLink>
-                </div>
-
-                <div class="nav-item p-2">
-                    <NavLink class="nav-link d-flex align-items-center" href="positions">
-                        <i class="bi bi-briefcase fs-5 me-0" aria-hidden="true"></i>
-                        <span class="link-text ps-3">Должности</span>
-                    </NavLink>
-                </div>
-
-                <div class="nav-item p-2">
-                    <NavLink class="nav-link d-flex align-items-center" href="time-sheet">
-                        <i class="bi bi-clock-history fs-5 me-0" aria-hidden="true"></i>
-                        <span class="link-text ps-3">Табель</span>
-                    </NavLink>
-                </div>
-
-                <div class="nav-item p-2">
-                    <NavLink class="nav-link d-flex align-items-center" href="extra-part-and-deductions">
-                        <i class="bi bi-wallet2 fs-5 me-0" aria-hidden="true"></i>
-                        <span class="link-text ps-3">Премии и штрафы</span>
-                    </NavLink>
-                </div>
-
-                <div class="nav-item p-2">
-                    <NavLink class="nav-link d-flex align-items-center" href="kpis">
-                        <i class="bi bi-graph-up-arrow fs-5 me-0" aria-hidden="true"></i>
-                        <span class="link-text ps-3">KPI</span>
-                    </NavLink>
-                </div>
-
-                <div class="nav-item p-2">
-                    <NavLink class="nav-link d-flex align-items-center" href="targets">
-                        <i class="bi bi-bullseye fs-5 me-0" aria-hidden="true"></i>
-                        <span class="link-text ps-3">Цели</span>
-                    </NavLink>
-                </div>
+                @RenderItems(MenuProvider.AuthorizedItems)
             </AuthorizeView>
         </nav>
     </div>
 </div>
 
 @code {
-    private bool _isCollapsed = false;
-
-    [Parameter]
-    public bool IsCollapsed
-    {
-        get => _isCollapsed;
-        set
-        {
-            if (_isCollapsed != value)
-            {
-                _isCollapsed = value;
-                IsCollapsedChanged.InvokeAsync(value);
-            }
-        }
-    }
-
+    [Parameter] public bool IsCollapsed { get; set; } = true;
     [Parameter] public EventCallback<bool> IsCollapsedChanged { get; set; }
 
-    private void ToggleMenu()
+    private async Task ToggleMenu()
     {
-        IsCollapsed = !IsCollapsed;
+        await IsCollapsedChanged.InvokeAsync(!IsCollapsed);
     }
+
+    private RenderFragment RenderItems(IReadOnlyList<NavMenuItem> items) => __builder =>
+    {
+        foreach (var item in items)
+        {
+            <div class="nav-item p-2" @key="item.Href">
+                <NavLink class="nav-link d-flex align-items-center"
+                         href="@item.Href"
+                         Match="@item.Match"
+                         title="@(IsCollapsed ? item.Title : null)">
+                    <i class="bi @item.IconClass fs-5 me-0" aria-hidden="true"></i>
+                    <span class="link-text ps-3">@item.Title</span>
+                </NavLink>
+            </div>
+        }
+    };
 }

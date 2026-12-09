@@ -1,5 +1,6 @@
 ﻿using Calabonga.AspNetCore.AppDefinitions;
 using Motivation.HRWeb.Application.Clients;
+using Motivation.HRWeb.Application.Navigation;
 using Motivation.HRWeb.Application.Services.MatrixSummary;
 using Motivation.HRWeb.Application.Validators;
 using Motivation.HRWeb.Components;
@@ -69,6 +70,7 @@ public class CommonDefinition : AppDefinition
         builder.Services.AddTransient<EditableFactCellViewModel>();
         builder.Services.AddScoped<MeasurementUnitApiClient>();
         builder.Services.AddScoped<IKpiValidator, KpiValidator>();
+        builder.Services.AddSingleton<INavMenuProvider, NavMenuProvider>();
         builder.Services.AddScoped<IMatrixSummaryMetricsCalculator, MatrixSummaryMetricsCalculator>();
         builder.Services.AddScoped<IMatrixSummaryBuilder, MatrixSummaryBuilder>();
         builder.Services.AddScoped<IMatrixSummaryRowProvider, NonPieceRateSumSummaryRowProvider>();
