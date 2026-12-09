@@ -24,25 +24,12 @@ namespace Motivation.IdentityServer.Infrastructure.DatabaseInitialization
 
             context.Database.Migrate();
 
-            if (context.Users.Any())
-            {
-                return;
-            }
-
-            var seedPassword = configuration["TECH_USER_PASSWORD_SECRET"];
-            if (string.IsNullOrWhiteSpace(seedPassword))
-            {
-                throw new InvalidOperationException(
-                    "TECH_USER_PASSWORD_SECRET is not configured. " +
-                    "Please set it in .env.production file or environment variables.");
-            }
-
             var roles = AppData.Roles.ToArray();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
             foreach (var role in roles)
             {
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
-                if (!context!.Roles.Any(r => r.Name == role))
+                if (!context.Roles.Any(r => r.Name == role))
                 {
                     roleManager
                         .CreateAsync(new ApplicationRole { Name = role, NormalizedName = role.ToUpper() })
@@ -51,16 +38,86 @@ namespace Motivation.IdentityServer.Infrastructure.DatabaseInitialization
                 }
             }
 
-            #region developer
-
-            var technicalUser = new ApplicationUser
+            if (!context.Users.Any(u => u.UserName == "tech_user"))
             {
-                Email = "tech_user@yandex.com",
-                NormalizedEmail = "TECH_USER@YANDEX.RU",
-                UserName = "tech_user",
-                FirstName = "Технический",
-                LastName = "Пользователь",
-                NormalizedUserName = "TECH_USER",
+                var seedPassword = configuration["TECH_USER_PASSWORD_SECRET"];
+                if (string.IsNullOrWhiteSpace(seedPassword))
+                {
+                    throw new InvalidOperationException(
+                        "TECH_USER_PASSWORD_SECRET is not configured. " +
+                        "Please set it in .env.production file or environment variables.");
+                }
+
+                EnsureSeedUser(
+                    scope.ServiceProvider,
+                    context,
+                    roles,
+                    userName: "tech_user",
+                    email: "tech_user@yandex.com",
+                    normalizedEmail: "TECH_USER@YANDEX.RU",
+                    firstName: "Технический",
+                    lastName: "Пользователь",
+                    password: seedPassword);
+            }
+
+            if (!context.Users.Any(u => u.UserName == "Analitic"))
+            {
+                var analiticPassword = configuration["ANALITIC_USER_PASSWORD_SECRET"];
+                if (!string.IsNullOrWhiteSpace(analiticPassword))
+                {
+                    EnsureSeedUser(
+                        scope.ServiceProvider,
+                        context,
+                        roles,
+                        userName: "Analitic",
+                        email: "analitic@yandex.com",
+                        normalizedEmail: "ANALITIC@YANDEX.COM",
+                        firstName: "Аналитик",
+                        lastName: "Пользователь",
+                        password: analiticPassword);
+                }
+            }
+
+            if (!context.Users.Any(u => u.UserName == "Manager"))
+            {
+                var managerPassword = configuration["MANAGER_USER_PASSWORD_SECRET"];
+                if (!string.IsNullOrWhiteSpace(managerPassword))
+                {
+                    EnsureSeedUser(
+                        scope.ServiceProvider,
+                        context,
+                        [AppData.ManagerRoleName],
+                        userName: "Manager",
+                        email: "manager@yandex.com",
+                        normalizedEmail: "MANAGER@YANDEX.COM",
+                        firstName: "Менеджер",
+                        lastName: "Пользователь",
+                        password: managerPassword);
+                }
+            }
+
+            context.SaveChanges();
+        }
+
+        private static void EnsureSeedUser(
+            IServiceProvider serviceProvider,
+            ApplicationDbContext context,
+            string[] roles,
+            string userName,
+            string email,
+            string normalizedEmail,
+            string firstName,
+            string lastName,
+            string password)
+        {
+            var user = new ApplicationUser
+            {
+                Email = email,
+                NormalizedEmail = normalizedEmail,
+                UserName = userName,
+                FirstName = firstName,
+                LastName = lastName,
+                NormalizedUserName = userName.ToUpperInvariant(),
                 PhoneNumber = "+79000000000",
                 EmailConfirmed = true,
                 PhoneNumberConfirmed = true,
@@ -82,38 +139,25 @@ namespace Motivation.IdentityServer.Infrastructure.DatabaseInitialization
                 }
             };
 
-            if (!context!.Users.Any(u => u.UserName == technicalUser.UserName))
-            {
-                var password = new PasswordHasher<ApplicationUser>();
-                var hashed = password.HashPassword(technicalUser, seedPassword!);
-                technicalUser.PasswordHash = hashed;
-                var userStore = scope.ServiceProvider.GetRequiredService<ApplicationUserStore>();
-                var result = userStore
-                    .CreateAsync(technicalUser)
-                    .GetAwaiter()
-                    .GetResult(); ;
-                if (!result.Succeeded)
-                {
-                    throw new InvalidOperationException("Cannot create account");
-                }
+            var passwordHasher = new PasswordHasher<ApplicationUser>();
+            user.PasswordHash = passwordHasher.HashPassword(user, password);
 
-                var userManager = scope.ServiceProvider.GetService<UserManager<ApplicationUser>>();
-                foreach (var role in roles)
-                {
-                    var roleAdded = userManager!
-                        .AddToRoleAsync(technicalUser, role)
-                        .GetAwaiter()
-                        .GetResult();
-                    if (roleAdded.Succeeded)
-                    {
-                        context.SaveChanges();
-                    }
-                }
+            var userStore = serviceProvider.GetRequiredService<ApplicationUserStore>();
+            var result = userStore.CreateAsync(user).GetAwaiter().GetResult();
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Cannot create account '{userName}'.");
             }
 
-            #endregion
-
-            context.SaveChanges();
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            foreach (var role in roles)
+            {
+                var roleAdded = userManager.AddToRoleAsync(user, role).GetAwaiter().GetResult();
+                if (roleAdded.Succeeded)
+                {
+                    context.SaveChanges();
+                }
+            }
         }
     }
 }

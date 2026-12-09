@@ -32,6 +32,11 @@
         public const string PolicySyncAccess = "SyncAccessPolicy";
 
         /// <summary>
+        /// Policy name for read-only access (Administrator or Manager)
+        /// </summary>
+        public const string PolicyReadAccess = "ReadAccess";
+
+        /// <summary>
         /// Default scope name for API
         /// </summary>
         public const string ScopeApi = "api";

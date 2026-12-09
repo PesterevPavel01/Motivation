@@ -108,6 +108,11 @@ namespace Motivation.IdentityServer.Web.Endpoints
                             OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
                         },
 
+                        OpenIddictConstants.Claims.Role => new[]
+                        {
+                            OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
+                        },
+
                         // Never add the "secret_value" claim to access or identity tokens.
                         // In this case, it will only be added to authorization codes,
                         // refresh tokens and user/device codes, that are always encrypted.
