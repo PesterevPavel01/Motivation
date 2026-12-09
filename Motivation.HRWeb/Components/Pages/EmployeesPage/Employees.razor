@@ -10,9 +10,11 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="fs-4 m-0">Сотрудники</h1>
-    <button class="btn btn-primary btn-sm" @onclick="() => ViewModel.OpenCreateModal()">
-        <i class="bi bi-plus-lg"></i> Добавить сотрудника
-    </button>
+    <AuthorizeView Roles="Administrator">
+        <button class="btn btn-primary btn-sm" @onclick="() => ViewModel.OpenCreateModal()">
+            <i class="bi bi-plus-lg"></i> Добавить сотрудника
+        </button>
+    </AuthorizeView>
 </div>
 
 @if (ViewModel.IsLoading)
@@ -42,7 +44,9 @@ else
                     <th class="py-1">Отчество</th>
                     <th class="py-1">Полное имя</th>
                     <th class="py-1">Должности</th>
-                    <th class="py-1 text-center" style="min-width: 220px;">Действия</th>
+                    <AuthorizeView Roles="Administrator">
+                        <th class="py-1 text-center" style="min-width: 220px;">Действия</th>
+                    </AuthorizeView>
                 </tr>
             </thead>
             <tbody>
@@ -68,31 +72,33 @@ else
                                 <span class="text-muted">нет</span>
                             }
                         </td>
-                        <td class="py-1 text-center text-nowrap">
-                            <button class="btn btn-outline-primary btn-sm me-1"
-                                    @onclick="() => ViewModel.OpenAssignModalAsync(emp)"
-                                    title="Назначить на должность">
-                                <i class="bi bi-person-plus-fill"></i>
-                            </button>
-                            @if (ViewModel.HasPositions(emp))
-                            {
-                                <button class="btn btn-outline-danger btn-sm me-1"
-                                        @onclick="() => ViewModel.OpenDismissModalAsync(emp)"
-                                        title="Уволить с должности">
-                                    <i class="bi bi-person-dash-fill"></i>
+                        <AuthorizeView Roles="Administrator">
+                            <td class="py-1 text-center text-nowrap">
+                                <button class="btn btn-outline-primary btn-sm me-1"
+                                        @onclick="() => ViewModel.OpenAssignModalAsync(emp)"
+                                        title="Назначить на должность">
+                                    <i class="bi bi-person-plus-fill"></i>
                                 </button>
-                            }
-                            <button class="btn btn-outline-secondary btn-sm me-1"
-                                    @onclick="() => ViewModel.OpenEditModal(emp)"
-                                    title="Редактировать">
-                                <i class="bi bi-pencil-fill"></i>
-                            </button>
-                            <button class="btn btn-outline-secondary btn-sm"
-                                    @onclick="() => ViewModel.OpenDeleteModal(emp)"
-                                    title="Удалить">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-                        </td>
+                                @if (ViewModel.HasPositions(emp))
+                                {
+                                    <button class="btn btn-outline-danger btn-sm me-1"
+                                            @onclick="() => ViewModel.OpenDismissModalAsync(emp)"
+                                            title="Уволить с должности">
+                                        <i class="bi bi-person-dash-fill"></i>
+                                    </button>
+                                }
+                                <button class="btn btn-outline-secondary btn-sm me-1"
+                                        @onclick="() => ViewModel.OpenEditModal(emp)"
+                                        title="Редактировать">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm"
+                                        @onclick="() => ViewModel.OpenDeleteModal(emp)"
+                                        title="Удалить">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </td>
+                        </AuthorizeView>
                     </tr>
                 }
             </tbody>

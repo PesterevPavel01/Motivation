@@ -25,9 +25,11 @@ else
         <span>@ValueFormatter.FormatValue(ViewModel.Value)</span>
         @if (ViewModel.IsManual && ViewModel.TargetId is not null)
         {
-            <button class="btn btn-outline-secondary btn-sm py-0" @onclick="() => ViewModel.StartEdit()" title="Редактировать">
-                <i class="bi bi-pencil-fill action-icon-sm"></i>
-            </button>
+            <AuthorizeView Roles="Administrator">
+                <button class="btn btn-outline-secondary btn-sm py-0" @onclick="() => ViewModel.StartEdit()" title="Редактировать">
+                    <i class="bi bi-pencil-fill action-icon-sm"></i>
+                </button>
+            </AuthorizeView>
         }
     </div>
 }

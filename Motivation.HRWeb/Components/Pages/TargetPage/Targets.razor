@@ -77,7 +77,9 @@ else
                         <th class="py-1">Должность</th>
                         <th class="py-1">Показатель</th>
                         <th class="py-1 text-center">Цель</th>
-                        <th class="py-1 text-center">Действия</th>
+                        <AuthorizeView Roles="Administrator">
+                            <th class="py-1 text-center">Действия</th>
+                        </AuthorizeView>
                     </tr>
                 </thead>
                 <tbody>
@@ -103,31 +105,33 @@ else
                                     <span>@(item.Target.HasValue ? ValueFormatter.FormatValue(item.Target.Value) : "—")</span>
                                 }
                             </td>
-                            <td class="py-1 text-center">
-                                @if (item.IsEditing)
-                                {
-                                    <button class="btn btn-outline-success btn-sm me-1"
-                                            @onclick="() => ViewModel.SaveTargetAsync(item)"
-                                            disabled="@item.IsSaving"
-                                            title="Сохранить">
-                                        <i class="bi bi-floppy-fill"></i>
-                                    </button>
-                                    <button class="btn btn-outline-secondary btn-sm"
-                                            @onclick="() => ViewModel.CancelEditing(item)"
-                                            disabled="@item.IsSaving"
-                                            title="Отменить">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-outline-secondary btn-sm"
-                                            @onclick="() => ViewModel.StartEditing(item)"
-                                            title="Редактировать цель">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </button>
-                                }
-                            </td>
+                            <AuthorizeView Roles="Administrator">
+                                <td class="py-1 text-center">
+                                    @if (item.IsEditing)
+                                    {
+                                        <button class="btn btn-outline-success btn-sm me-1"
+                                                @onclick="() => ViewModel.SaveTargetAsync(item)"
+                                                disabled="@item.IsSaving"
+                                                title="Сохранить">
+                                            <i class="bi bi-floppy-fill"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm"
+                                                @onclick="() => ViewModel.CancelEditing(item)"
+                                                disabled="@item.IsSaving"
+                                                title="Отменить">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm"
+                                                @onclick="() => ViewModel.StartEditing(item)"
+                                                title="Редактировать цель">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </AuthorizeView>
                         </tr>
                     }
                 </tbody>

@@ -9,9 +9,11 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="fs-4 m-0">Должности</h1>
-    <button class="btn btn-primary btn-sm" @onclick="() => ViewModel.OpenCreateModal()">
-        <i class="bi bi-plus-lg"></i> Добавить должность
-    </button>
+    <AuthorizeView Roles="Administrator">
+        <button class="btn btn-primary btn-sm" @onclick="() => ViewModel.OpenCreateModal()">
+            <i class="bi bi-plus-lg"></i> Добавить должность
+        </button>
+    </AuthorizeView>
 </div>
 
 @if (ViewModel.IsLoading)
@@ -41,7 +43,9 @@ else
                     <th class="py-1">Премия</th>
                     <th class="py-1">Тип недели</th>
                     <th class="py-1 text-center">Пересчет на часы</th>
-                    <th class="py-1 text-center" style="width: 110px;">Действия</th>
+                    <AuthorizeView Roles="Administrator">
+                        <th class="py-1 text-center" style="width: 110px;">Действия</th>
+                    </AuthorizeView>
                 </tr>
             </thead>
             <tbody>
@@ -55,18 +59,20 @@ else
                         <td class="py-1 text-center">
                             @(pos.RecalculateToHours ? "Да" : "Нет")
                         </td>
-                        <td class="py-1 text-center">
-                            <button class="btn btn-outline-secondary btn-sm me-1"
-                                    @onclick="() => ViewModel.OpenEditModal(pos)"
-                                    title="Редактировать">
-                                <i class="bi bi-pencil-fill"></i>
-                            </button>
-                            <button class="btn btn-outline-secondary btn-sm"
-                                    @onclick="() => ViewModel.OpenDeleteModal(pos)"
-                                    title="Удалить">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-                        </td>
+                        <AuthorizeView Roles="Administrator">
+                            <td class="py-1 text-center">
+                                <button class="btn btn-outline-secondary btn-sm me-1"
+                                        @onclick="() => ViewModel.OpenEditModal(pos)"
+                                        title="Редактировать">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm"
+                                        @onclick="() => ViewModel.OpenDeleteModal(pos)"
+                                        title="Удалить">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </td>
+                        </AuthorizeView>
                     </tr>
                 }
             </tbody>

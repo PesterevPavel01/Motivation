@@ -50,23 +50,25 @@ else
                                                min="0"
                                                readonly="@(!(standardHoursModel?.IsEditing == true))" />
                                     </div>
-                                    <div class="col-3 d-flex justify-content-end">
-                                        @if (standardHoursModel?.IsEditing == true)
-                                        {
-                                            <button class="btn btn-outline-success btn-sm py-0" @onclick="() => ViewModel.SaveStandardHoursAsync(weekTypeRussian)" disabled="@(standardHoursModel?.IsSaving == true)" title="Сохранить">
-                                                <i class="bi bi-floppy-fill action-icon-sm"></i>
-                                            </button>
-                                            <button class="btn btn-outline-secondary btn-sm py-0" @onclick="() => ViewModel.CancelStandardHours(weekTypeRussian)" title="Отменить">
-                                                <i class="bi bi-x-lg action-icon-sm"></i>
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-outline-secondary btn-sm py-0" @onclick="() => ViewModel.StartEditingStandardHours(weekTypeRussian)" title="Редактировать">
-                                                <i class="bi bi-pencil-fill action-icon-sm"></i>
-                                            </button>
-                                        }
-                                    </div>
+                                    <AuthorizeView Roles="Administrator">
+                                        <div class="col-3 d-flex justify-content-end">
+                                            @if (standardHoursModel?.IsEditing == true)
+                                            {
+                                                <button class="btn btn-outline-success btn-sm py-0" @onclick="() => ViewModel.SaveStandardHoursAsync(weekTypeRussian)" disabled="@(standardHoursModel?.IsSaving == true)" title="Сохранить">
+                                                    <i class="bi bi-floppy-fill action-icon-sm"></i>
+                                                </button>
+                                                <button class="btn btn-outline-secondary btn-sm py-0" @onclick="() => ViewModel.CancelStandardHours(weekTypeRussian)" title="Отменить">
+                                                    <i class="bi bi-x-lg action-icon-sm"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-outline-secondary btn-sm py-0" @onclick="() => ViewModel.StartEditingStandardHours(weekTypeRussian)" title="Редактировать">
+                                                    <i class="bi bi-pencil-fill action-icon-sm"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </AuthorizeView>
                                 </div>
                             </td>
                         </tr>
@@ -108,7 +110,9 @@ else
                         <th class="py-1">Сотрудник</th>
                         <th class="py-1">Должность</th>
                         <th class="py-1 text-center">Часы</th>
-                        <th class="py-1 text-center">Действия</th>
+                        <AuthorizeView Roles="Administrator">
+                            <th class="py-1 text-center">Действия</th>
+                        </AuthorizeView>
                     </tr>
                 </thead>
                 <tbody>
@@ -132,23 +136,25 @@ else
                                 }
                             </td>
 
-                            <td class="py-1 text-center">
-                                @if (isEditing)
-                                {
-                                    <button class="btn btn-outline-success btn-sm me-1" @onclick="() => ViewModel.SaveActualHoursAsync(row)" disabled="@row.IsSaving" title="Сохранить">
-                                        <i class="bi bi-floppy-fill action-icon-sm"></i>
-                                    </button>
-                                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => ViewModel.CancelEditing(row)" title="Отменить">
-                                        <i class="bi bi-x-lg action-icon-sm"></i>
-                                    </button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => ViewModel.StartEditing(row)" title="Редактировать часы">
-                                        <i class="bi bi-pencil-fill action-icon-sm"></i>
-                                    </button>
-                                }
-                            </td>
+                            <AuthorizeView Roles="Administrator">
+                                <td class="py-1 text-center">
+                                    @if (isEditing)
+                                    {
+                                        <button class="btn btn-outline-success btn-sm me-1" @onclick="() => ViewModel.SaveActualHoursAsync(row)" disabled="@row.IsSaving" title="Сохранить">
+                                            <i class="bi bi-floppy-fill action-icon-sm"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" @onclick="() => ViewModel.CancelEditing(row)" title="Отменить">
+                                            <i class="bi bi-x-lg action-icon-sm"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm" @onclick="() => ViewModel.StartEditing(row)" title="Редактировать часы">
+                                            <i class="bi bi-pencil-fill action-icon-sm"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </AuthorizeView>
                         </tr>
                     }
                 </tbody>
