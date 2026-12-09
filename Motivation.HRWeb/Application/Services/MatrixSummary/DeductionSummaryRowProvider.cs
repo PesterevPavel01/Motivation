@@ -11,14 +11,14 @@ public sealed class DeductionSummaryRowProvider : IMatrixSummaryRowProvider
 
     public int Order => 10;
 
-    public MatrixSummaryRowModel? Calculate(MatrixSummaryContext context)
+    public MatrixSummaryRowModel? Calculate(MatrixSummaryContext context, MatrixSummaryMetrics metrics)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var totalDeduction = context.Position.DeductionHistory?
-            .Where(d => d is not null && d.Month == context.Month && d.Year == context.Year)
-            .Sum(d => d!.Value) ?? 0m;
-
-        return new MatrixSummaryRowModel(RowTitle, totalDeduction);
+        return new MatrixSummaryRowModel(
+            Title: RowTitle,
+            BonusValue: metrics.DeductionSum,
+            Placement: MatrixSummaryRowPlacement.Bottom,
+            Style: MatrixSummaryRowStyle.LightGrayPink);
     }
 }

@@ -31,7 +31,9 @@ public class HomeViewModel : IDisposable
 
     public List<HomeModel> LeftTableData { get; set; } = [];
     public List<KpiRowModel> KpiTableData { get; set; } = [];
-    public IReadOnlyList<MatrixSummaryRowModel> SummaryRows { get; private set; } = [];
+    public IReadOnlyList<KpiRowModel> NonPieceRateKpiRows { get; private set; } = [];
+    public IReadOnlyList<KpiRowModel> PieceRateKpiRows { get; private set; } = [];
+    public MatrixSummaryResult Summary { get; private set; } = MatrixSummaryResult.Empty;
     public bool IsLoading { get; set; }
     public string? ErrorMessage { get; set; }
     public string? SuccessMessage { get; set; }
@@ -44,7 +46,7 @@ public class HomeViewModel : IDisposable
         int month,
         int year)
     {
-        SummaryRows = [];
+        Summary = MatrixSummaryResult.Empty;
         _currentContext = null;
 
         if (string.IsNullOrEmpty(employeeCode))
@@ -94,7 +96,7 @@ public class HomeViewModel : IDisposable
                 leftMetrics.ActualHours,
                 leftMetrics.ExtraPart,
                 leftMetrics.Salary);
-            SummaryRows = _summaryBuilder.Build(_currentContext);
+            Summary = _summaryBuilder.Build(_currentContext);
 
             NotifyStateChanged();
         }
@@ -121,7 +123,7 @@ public class HomeViewModel : IDisposable
             if (_currentContext is not null)
             {
                 _currentContext = _currentContext with { KpiRows = KpiTableData.AsReadOnly() };
-                SummaryRows = _summaryBuilder.Build(_currentContext);
+                Summary = _summaryBuilder.Build(_currentContext);
             }
         }
         else
@@ -170,6 +172,8 @@ public class HomeViewModel : IDisposable
         KpiTableData = kpis
             .ToKpiRowModels(position, month, year, motivationPart)
             .ToList();
+        NonPieceRateKpiRows = KpiTableData.Where(row => !row.IsPieceRate).ToList();
+        PieceRateKpiRows = KpiTableData.Where(row => row.IsPieceRate).ToList();
 
         await Task.CompletedTask;
     }

@@ -8,7 +8,7 @@ namespace Motivation.HRWeb.Application.Services.MatrixSummary;
 public interface IMatrixSummaryBuilder
 {
     /// <summary>
-    /// Формирует список итоговых строк из всех зарегистрированных провайдеров.
+    /// Формирует сгруппированные по секциям итоговые строки из всех зарегистрированных провайдеров.
     /// </summary>
-    IReadOnlyList<MatrixSummaryRowModel> Build(MatrixSummaryContext context);
+    MatrixSummaryResult Build(MatrixSummaryContext context);
 }

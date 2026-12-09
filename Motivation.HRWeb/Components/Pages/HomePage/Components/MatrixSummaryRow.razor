@@ -1,0 +1,27 @@
+@using Motivation.HRWeb.Application
+@using Motivation.HRWeb.Components.Pages.HomePage.Models
+
+<tr class="summary-row @GetRowCssClass()">
+    <td>@Summary.Title</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td class="summary-num-cell">@(Summary.MotivationPartValue.HasValue ? ValueFormatter.FormatValue(Summary.MotivationPartValue.Value) : string.Empty)</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td class="summary-num-cell">@ValueFormatter.FormatValue(Summary.BonusValue)</td>
+</tr>
+
+@code {
+    [Parameter] public required MatrixSummaryRowModel Summary { get; set; }
+
+    private string GetRowCssClass() => Summary.Style switch
+    {
+        MatrixSummaryRowStyle.LightGray => "matrix-row-gray",
+        MatrixSummaryRowStyle.LightGrayPeach => "matrix-row-peach",
+        MatrixSummaryRowStyle.LightGrayPink => "matrix-row-pink",
+        MatrixSummaryRowStyle.LightGrayGreen => "matrix-row-green",
+        _ => string.Empty
+    };
+}

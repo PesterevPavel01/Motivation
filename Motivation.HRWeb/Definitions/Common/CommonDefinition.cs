@@ -69,8 +69,12 @@ public class CommonDefinition : AppDefinition
         builder.Services.AddTransient<EditableFactCellViewModel>();
         builder.Services.AddScoped<MeasurementUnitApiClient>();
         builder.Services.AddScoped<IKpiValidator, KpiValidator>();
+        builder.Services.AddScoped<IMatrixSummaryMetricsCalculator, MatrixSummaryMetricsCalculator>();
         builder.Services.AddScoped<IMatrixSummaryBuilder, MatrixSummaryBuilder>();
+        builder.Services.AddScoped<IMatrixSummaryRowProvider, NonPieceRateSumSummaryRowProvider>();
+        builder.Services.AddScoped<IMatrixSummaryRowProvider, WorkedHoursBonusSummaryRowProvider>();
         builder.Services.AddScoped<IMatrixSummaryRowProvider, DeductionSummaryRowProvider>();
+        builder.Services.AddScoped<IMatrixSummaryRowProvider, TotalSalarySummaryRowProvider>();
 
         builder.Services.AddMediator(options =>
         {

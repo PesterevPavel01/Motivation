@@ -11,32 +11,23 @@
 
 <PageTitle>Матрица</PageTitle>
 
-<div class="row align-items-start mb-3">
-    <div class="row col-12 col-md-8">
-        <h1 class="fs-4 m-0">Матрица</h1>
-        @if (HomeViewModel.LeftTableData.Any())
+<div class="matrix-header">
+    <h1 class="matrix-title">Матрица</h1>
+    <FilterComponent ViewModel="FilterViewModel" OnApplyFilter="ApplyFilter" />
+</div>
+
+@if (HomeViewModel.LeftTableData.Any())
+{
+    <div class="kpi-cards-grid">
+        @foreach (var item in HomeViewModel.LeftTableData)
         {
-            <div class="col-12 col-lg-4">
-                <div class="table-responsive shadow-sm rounded bg-white p-2">
-                    <table class="table table-sm table-hover table-bordered align-middle small mb-0">
-                        <tbody>
-                            @foreach (var item in HomeViewModel.LeftTableData)
-                            {
-                                <tr>
-                                    <td class="py-1"><strong>@item.Parameter</strong></td>
-                                    <td class="py-1">@item.Value</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+            <div class="kpi-card">
+                <div class="kpi-card-label">@item.Parameter</div>
+                <div class="kpi-card-value">@item.Value</div>
             </div>
         }
     </div>
-    <div class="col-12 col-md-4">
-        <FilterComponent ViewModel="FilterViewModel" OnApplyFilter="ApplyFilter" />
-    </div>
-</div>
+}
 
 @if (!string.IsNullOrEmpty(HomeViewModel.SuccessMessage))
 {
@@ -72,59 +63,38 @@ else
     }
     else
     {
-        <div class="g-3">
-            <div class="mt-3 table-responsive shadow-sm rounded bg-white p-2">
-                <table class="table table-sm table-hover table-bordered align-middle small mb-0">
-                    <thead class="table-light">
+        <div class="matrix-table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle matrix-table">
+                    <thead>
                         <tr>
-                            <th class="py-1">Показатель</th>
-                            <th class="py-1">Ед. изм.</th>
-                            <th class="py-1 text-center">Цель</th>
-                            <th class="py-1 text-center">Премия</th>
-                            <th class="py-1 text-center">Факт</th>
-                            <th class="py-1 text-center">Выполнение</th>
-                            <th class="py-1 text-center">% Премии</th>
-                            <th class="py-1 text-center">Бонус</th>
+                            <th class="text-start">Показатель</th>
+                            <th class="text-start">Ед. изм.</th>
+                            <th class="text-end">Цель</th>
+                            <th class="text-end">Вес</th>
+                            <th class="text-end">Премия</th>
+                            <th class="text-end">Факт</th>
+                            <th class="text-end">Выполнение</th>
+                            <th class="text-end">% Премии</th>
+                            <th class="text-end">Бонус</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var row in HomeViewModel.KpiTableData)
+                        @foreach (var row in HomeViewModel.NonPieceRateKpiRows)
                         {
-                            var plannedRow = row as PlannedKpiRowModel;
-                            <tr>
-                                <td class="py-1">@row.KpiTitle</td>
-                                <td class="py-1">@row.MeasurementUnit</td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(row.Target)</td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(plannedRow?.MotivationPart)</td>
-                                <td class="py-1 text-center">
-                                    @if (row.IsManual && row.TargetId is not null)
-                                    {
-                                        <EditableFactCell 
-                                            Row="row"
-                                            OnSaveCompleted="HomeViewModel.EditFactCellCompleted" />
-                                    }
-                                    else
-                                    {        
-                                        <span>@ValueFormatter.FormatValue(row.Fact)</span>
-                                    }
-                                </td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(plannedRow?.Achievement)</td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(plannedRow?.BonusPercent)</td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(row.Bonus)</td>
-                            </tr>
+                            <MatrixKpiRow @key="row" Row="row" OnSaveCompleted="HomeViewModel.EditFactCellCompleted" />
                         }
-                        @foreach (var summary in HomeViewModel.SummaryRows)
+                        @foreach (var summary in HomeViewModel.Summary.BeforePieceRateRows)
                         {
-                            <tr>
-                                <td class="py-1">@summary.Title</td>
-                                <td class="py-1"></td>
-                                <td class="py-1 text-center"></td>
-                                <td class="py-1 text-center"></td>
-                                <td class="py-1 text-center"></td>
-                                <td class="py-1 text-center"></td>
-                                <td class="py-1 text-center"></td>
-                                <td class="py-1 text-center">@ValueFormatter.FormatValue(summary.BonusValue)</td>
-                            </tr>
+                            <MatrixSummaryRow @key="summary.Title" Summary="summary" />
+                        }
+                        @foreach (var row in HomeViewModel.PieceRateKpiRows)
+                        {
+                            <MatrixKpiRow @key="row" Row="row" OnSaveCompleted="HomeViewModel.EditFactCellCompleted" />
+                        }
+                        @foreach (var summary in HomeViewModel.Summary.BottomRows)
+                        {
+                            <MatrixSummaryRow @key="summary.Title" Summary="summary" />
                         }
                     </tbody>
                 </table>

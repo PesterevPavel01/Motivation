@@ -13,7 +13,7 @@ public interface IMatrixSummaryRowProvider
     int Order { get; }
 
     /// <summary>
-    /// Рассчитывает итоговую строку на основе контекста матрицы.
+    /// Рассчитывает итоговую строку на основе контекста матрицы и предрассчитанных агрегатов.
     /// </summary>
-    MatrixSummaryRowModel? Calculate(MatrixSummaryContext context);
+    MatrixSummaryRowModel? Calculate(MatrixSummaryContext context, MatrixSummaryMetrics metrics);
 }

@@ -26,6 +26,7 @@ public static class KpiRowModelMapper
                 MeasurementUnit = kpi.Kpi?.MeasurementUnit?.Title ?? string.Empty,
                 TargetId = target?.Id,
                 Target = target?.Target ?? 0,
+                WeightPercent = kpi.Weight * 100m,
                 Fact = fact?.Value ?? 0,
                 Bonus = fact?.BonusAmount ?? 0
             };
@@ -41,6 +42,7 @@ public static class KpiRowModelMapper
             MeasurementUnit = kpi.Kpi?.MeasurementUnit?.Title ?? string.Empty,
             TargetId = target?.Id,
             Target = target?.Target ?? 0,
+            WeightPercent = kpi.Weight * 100m,
             MotivationPart = motivationPart * kpi.Weight,
             Fact = fact?.Value ?? 0,
             Achievement = plannedFact?.Achievement ?? 0,
@@ -68,7 +70,8 @@ public static class KpiRowModelMapper
 
                 return kpi.ToKpiRowModel(target, motivationPart);
             })
-            .OrderBy(row => row.OrderNumber)
+            .OrderBy(row => row.IsPieceRate)
+            .ThenBy(row => row.OrderNumber)
             .ToList();
     }
 }

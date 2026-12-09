@@ -1,0 +1,87 @@
+.matrix-header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.matrix-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+}
+
+.kpi-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.kpi-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.kpi-card-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    margin-bottom: 6px;
+}
+
+.kpi-card-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0F172A;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.matrix-table-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.matrix-table {
+    margin-bottom: 0;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.matrix-table thead th {
+    background-color: #F8FAFC;
+    color: #64748B;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 12px 16px;
+    border: none;
+    border-bottom: 1px solid #E2E8F0;
+    white-space: nowrap;
+}
+
+.matrix-table ::deep tbody td {
+    padding: 12px 16px;
+    border: none;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: middle;
+    color: #0F172A;
+}
+
+.matrix-table ::deep tbody tr:hover > td {
+    --bs-table-hover-bg: #F8FAFC;
+    background-color: #F8FAFC;
+}
+
+.matrix-table ::deep tbody tr:last-child > td {
+    border-bottom: none;
+}

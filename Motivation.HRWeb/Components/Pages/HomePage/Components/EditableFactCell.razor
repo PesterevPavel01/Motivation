@@ -4,10 +4,10 @@
 
 @if (ViewModel.IsManual && ViewModel.IsEditing)
 {
-    <div class="d-flex align-items-center gap-1 justify-content-center">
+    <div class="d-flex align-items-center gap-1 justify-content-end">
         <input type="number"
-               class="form-control form-control-sm text-center"
-               style="width: 100px;"
+               class="form-control form-control-sm text-end"
+               style="width: 100px; font-variant-numeric: tabular-nums;"
                @bind="ViewModel.EditValue"
                @bind:event="oninput"
                step="0.01" />
@@ -21,8 +21,8 @@
 }
 else
 {
-    <div class="d-flex align-items-center gap-1 justify-content-center">
-        <span>@ValueFormatter.FormatValue(ViewModel.Value)</span>
+    <div class="d-flex align-items-center gap-1 justify-content-end" style="font-variant-numeric: tabular-nums;">
+        <span style="@(ViewModel.Value == 0m ? "color: #94A3B8;" : null)">@ValueFormatter.FormatValue(ViewModel.Value)</span>
         @if (ViewModel.IsManual && ViewModel.TargetId is not null)
         {
             <AuthorizeView Roles="Administrator">

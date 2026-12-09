@@ -1,0 +1,53 @@
+.summary-row > td {
+    border-top: 2px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+    font-weight: 600;
+}
+
+.summary-num-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.matrix-row-gray > td {
+    --bs-table-bg: #F8FAFC;
+    --bs-table-hover-bg: #F1F5F9;
+    background-color: #F8FAFC;
+}
+
+.matrix-row-gray > td:first-child {
+    border-left: 3px solid #94A3B8;
+}
+
+.matrix-row-peach > td {
+    --bs-table-bg: #FDF8F5;
+    --bs-table-hover-bg: #F9EFE8;
+    background-color: #FDF8F5;
+}
+
+.matrix-row-peach > td:first-child {
+    border-left: 3px solid #D97706;
+}
+
+.matrix-row-pink > td {
+    --bs-table-bg: #FDF6F7;
+    --bs-table-hover-bg: #F9ECEE;
+    background-color: #FDF6F7;
+}
+
+.matrix-row-pink > td:first-child {
+    border-left: 3px solid #E11D48;
+}
+
+.matrix-row-green > td {
+    --bs-table-bg: #F4FAF6;
+    --bs-table-hover-bg: #E9F5ED;
+    background-color: #F4FAF6;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.matrix-row-green > td:first-child {
+    border-left: 3px solid #059669;
+}

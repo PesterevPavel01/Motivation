@@ -1,0 +1,45 @@
+.num-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cell-muted {
+    color: #94A3B8;
+}
+
+.kpi-title-cell {
+    font-weight: 500;
+    color: #0F172A;
+}
+
+.kpi-unit-cell {
+    color: #64748B;
+}
+
+.achievement-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    border-radius: 9999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.achievement-badge--success {
+    background-color: #ECFDF5;
+    color: #059669;
+}
+
+.achievement-badge--warning {
+    background-color: #FFFBEB;
+    color: #D97706;
+}
+
+.achievement-badge--danger {
+    background-color: #FEF2F2;
+    color: #DC2626;
+}

@@ -7,22 +7,37 @@ namespace Motivation.HRWeb.Application.Services.MatrixSummary;
 /// </summary>
 public sealed class MatrixSummaryBuilder : IMatrixSummaryBuilder
 {
-    private readonly IEnumerable<IMatrixSummaryRowProvider> _providers;
+    private readonly IMatrixSummaryMetricsCalculator _metricsCalculator;
+    private readonly IMatrixSummaryRowProvider[] _providers;
 
-    public MatrixSummaryBuilder(IEnumerable<IMatrixSummaryRowProvider> providers)
+    public MatrixSummaryBuilder(
+        IMatrixSummaryMetricsCalculator metricsCalculator,
+        IEnumerable<IMatrixSummaryRowProvider> providers)
     {
-        _providers = providers;
+        _metricsCalculator = metricsCalculator;
+        _providers = providers.OrderBy(provider => provider.Order).ToArray();
     }
 
-    public IReadOnlyList<MatrixSummaryRowModel> Build(MatrixSummaryContext context)
+    public MatrixSummaryResult Build(MatrixSummaryContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return _providers
-            .OrderBy(provider => provider.Order)
-            .Select(provider => provider.Calculate(context))
-            .Where(row => row is not null)
-            .Cast<MatrixSummaryRowModel>()
-            .ToList();
+        var metrics = _metricsCalculator.Calculate(context);
+        var beforePieceRate = new List<MatrixSummaryRowModel>();
+        var bottom = new List<MatrixSummaryRowModel>();
+
+        foreach (var provider in _providers)
+        {
+            var row = provider.Calculate(context, metrics);
+            if (row is null)
+                continue;
+
+            if (row.Placement == MatrixSummaryRowPlacement.BeforePieceRate)
+                beforePieceRate.Add(row);
+            else
+                bottom.Add(row);
+        }
+
+        return new MatrixSummaryResult(beforePieceRate, bottom);
     }
 }

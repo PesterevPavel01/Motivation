@@ -1,24 +1,23 @@
 ﻿@using Motivation.HRWeb.Components.Pages.HomePage.ViewModels
 @implements IDisposable
 
-<div class="d-flex align-items-center gap-1 flex-wrap">
-    <span class="p-2 pb-1">Фильтр</span>
-    <div class="input-group input-group-sm">
-        <span class="input-group-text">Месяц</span>
-        <select class="form-select" @bind="ViewModel.Filter.Month">
+<div class="filter-toolbar">
+    <div class="filter-field filter-field--month">
+        <label class="filter-label">Месяц</label>
+        <select class="form-select filter-control" @bind="ViewModel.Filter.Month">
             @for (int i = 1; i <= 12; i++)
             {
                 <option value="@i">@i</option>
             }
         </select>
     </div>
-    <div class="input-group input-group-sm">
-        <span class="input-group-text">Год</span>
-        <input type="number" class="form-control" @bind="ViewModel.Filter.Year" min="2020" max="2100" />
+    <div class="filter-field filter-field--year">
+        <label class="filter-label">Год</label>
+        <input type="number" class="form-control filter-control" @bind="ViewModel.Filter.Year" min="2020" max="2100" />
     </div>
-    <div class="input-group input-group-sm">
-        <span class="input-group-text">Сотрудник</span>
-        <select class="form-select"
+    <div class="filter-field filter-field--employee">
+        <label class="filter-label">Сотрудник</label>
+        <select class="form-select filter-control"
                 @bind="ViewModel.Filter.EmployeeCode"
                 @bind:after="ViewModel.OnEmployeeChanged">
             <option value="">-- Выберите --</option>
@@ -28,9 +27,9 @@
             }
         </select>
     </div>
-    <div class="input-group input-group-sm">
-        <span class="input-group-text">Должность</span>
-        <select class="form-select" @bind="ViewModel.Filter.PositionCode">
+    <div class="filter-field filter-field--position">
+        <label class="filter-label">Должность</label>
+        <select class="form-select filter-control" @bind="ViewModel.Filter.PositionCode">
             <option value="">-- Все --</option>
             @if (ViewModel.Filter.Positions?.Any() == true)
             {
@@ -45,7 +44,7 @@
             }
         </select>
     </div>
-    <button class="btn btn-primary btn-sm"
+    <button class="btn btn-primary filter-apply-btn"
             @onclick="() => ViewModel.ApplyFilter()"
             disabled="@ViewModel.IsLoading">
         <i class="bi bi-arrow-clockwise"></i> Применить

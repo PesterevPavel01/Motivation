@@ -1,0 +1,55 @@
+@using Motivation.HRWeb.Application
+@using Motivation.HRWeb.Components.Pages.HomePage.Models
+
+@{
+    var plannedRow = Row as PlannedKpiRowModel;
+}
+
+<tr>
+    <td class="kpi-title-cell">@Row.KpiTitle</td>
+    <td class="kpi-unit-cell">@Row.MeasurementUnit</td>
+    <td class="@GetNumericCellClass(Row.Target)">@ValueFormatter.FormatValue(Row.Target)</td>
+    <td class="@GetNumericCellClass(Row.WeightPercent == 0m ? null : Row.WeightPercent)">@(Row.WeightPercent == 0m ? "-" : ValueFormatter.FormatValue(Row.WeightPercent))</td>
+    <td class="@GetNumericCellClass(plannedRow?.MotivationPart)">@ValueFormatter.FormatValue(plannedRow?.MotivationPart)</td>
+    <td class="num-cell">
+        @if (Row.IsManual && Row.TargetId is not null)
+        {
+            <EditableFactCell
+                Row="Row"
+                OnSaveCompleted="OnSaveCompleted" />
+        }
+        else
+        {
+            <span class="@(Row.Fact == 0m ? "cell-muted" : string.Empty)">@ValueFormatter.FormatValue(Row.Fact)</span>
+        }
+    </td>
+    <td class="num-cell">
+        @if (plannedRow is not null)
+        {
+            <span class="achievement-badge @GetAchievementBadgeClass(plannedRow.Achievement)">
+                @($"{ValueFormatter.FormatValue(plannedRow.Achievement)}%")
+            </span>
+        }
+        else
+        {
+            <span class="cell-muted">-</span>
+        }
+    </td>
+    <td class="@GetNumericCellClass(plannedRow?.BonusPercent)">@ValueFormatter.FormatValue(plannedRow?.BonusPercent)</td>
+    <td class="@GetNumericCellClass(Row.Bonus)">@ValueFormatter.FormatValue(Row.Bonus)</td>
+</tr>
+
+@code {
+    [Parameter] public required KpiRowModel Row { get; set; }
+    [Parameter] public EventCallback<EditableFactCellSaveResult> OnSaveCompleted { get; set; }
+
+    private static string GetNumericCellClass(decimal? value)
+        => value is null || value == 0m ? "num-cell cell-muted" : "num-cell";
+
+    private static string GetAchievementBadgeClass(decimal achievement) => achievement switch
+    {
+        >= 100m => "achievement-badge--success",
+        >= 80m => "achievement-badge--warning",
+        _ => "achievement-badge--danger"
+    };
+}
