@@ -2,7 +2,7 @@
 
 <div class="p-2 my-2 border border-primary rounded bg-light">
     <label class="form-label small fw-bold">Внешний источник данных</label>
-    <select class="form-select form-select-sm" @bind="SelectedKey" @bind:after="NotifyChanged">
+    <select class="form-select form-select-sm" @bind="SelectedKey" @bind:after="NotifyChanged" disabled="@IsReadOnly">
         <option value="">-- Выберите внешний источник --</option>
         @foreach (var option in ExternalSourceKeys.All)
         {
@@ -14,6 +14,7 @@
 @code {
     [Parameter] public string? SelectedKey { get; set; }
     [Parameter] public EventCallback<string?> SelectedKeyChanged { get; set; }
+    [Parameter] public bool IsReadOnly { get; set; }
 
     private Task NotifyChanged() => SelectedKeyChanged.InvokeAsync(SelectedKey);
 }

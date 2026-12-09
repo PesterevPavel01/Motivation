@@ -13,7 +13,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fs-6">@(IsNew ? "Добавление" : "Редактирование") показателя KPI</h5>
+                    <h5 class="modal-title fs-6">@(IsReadOnly ? "Просмотр показателя KPI" : $"{(IsNew ? "Добавление" : "Редактирование")} показателя KPI")</h5>
                     <button type="button" class="btn-close" @onclick="OnCancel"></button>
                 </div>
 
@@ -26,15 +26,15 @@
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Наименование</label>
-                            <input type="text" class="form-control form-control-sm" @bind="EditViewModel.Title" />
+                            <input type="text" class="form-control form-control-sm" @bind="EditViewModel.Title" readonly="@IsReadOnly" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Краткое наименование</label>
-                            <input type="text" class="form-control form-control-sm" @bind="EditViewModel.Abbreviation" />
+                            <input type="text" class="form-control form-control-sm" @bind="EditViewModel.Abbreviation" readonly="@IsReadOnly" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Порядок расчета</label>
-                            <select class="form-select form-select-sm" @bind="EditViewModel.CalculationType">
+                            <select class="form-select form-select-sm" @bind="EditViewModel.CalculationType" disabled="@IsReadOnly">
                                 <option value="">@AppData.SelectOption</option>
                                 @foreach (var calculationType in KpiViewModel.CalculationTypes)
                                 {
@@ -46,7 +46,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Единица измерения</label>
-                            <select class="form-select form-select-sm" @bind="EditViewModel.MeasurementUnit.Code">
+                            <select class="form-select form-select-sm" @bind="EditViewModel.MeasurementUnit.Code" disabled="@IsReadOnly">
                                 <option value="">@AppData.SelectOption</option>
                                 @foreach (var unit in KpiViewModel.Units)
                                 {
@@ -58,7 +58,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Тип KPI</label>
-                            <select class="form-select form-select-sm" @bind="EditViewModel.KpiType">
+                            <select class="form-select form-select-sm" @bind="EditViewModel.KpiType" disabled="@IsReadOnly">
                                 <option value="">@AppData.SelectOption</option>
                                 @foreach (var type in KpiViewModel.KpiTypes)
                                 {
@@ -72,7 +72,7 @@
 
                     @if (EditViewModel.KpiType == KpiType.ExternalSource.ToRussianString())
                     {
-                        <ExternalSourceSelector @bind-SelectedKey="EditViewModel.ExternalSourceKey" />
+                        <ExternalSourceSelector @bind-SelectedKey="EditViewModel.ExternalSourceKey" IsReadOnly="@IsReadOnly" />
                     }
 
                     @if (EditViewModel.KpiType == KpiType.CompanyShareInTotalSales.ToRussianString())
@@ -81,6 +81,7 @@
                             <KpiFilter Title="Целевые организации (делимое)"
                                        AddButtonText="Добавить организацию"
                                        IdPrefix="tcomp"
+                                       IsReadOnly="@IsReadOnly"
                                        Items="EditViewModel.TargetCompanyFilter"
                                        OnAdd="EditViewModel.AddTargetCompanyFilter"
                                        OnRemove="EditViewModel.RemoveTargetCompanyFilter" />
@@ -93,7 +94,7 @@
                         <div class="g-2 mt-2 d-flex flex-column">
                         <div class="d-flex align-items-center gap-2">
                             <div class="form-check mb-0">
-                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.CustomerResponsibleFilter" id="customerResponsibleFilter" />
+                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.CustomerResponsibleFilter" id="customerResponsibleFilter" disabled="@IsReadOnly" />
                                 <label class="form-check-label small" for="customerResponsibleFilter">
                                     фильтр по клиентам менеджера
                                 </label>
@@ -110,6 +111,7 @@
                             <KpiFilter Title="Сотрудники (фильтр по клиентам менеджера)"
                                        AddButtonText="Добавить сотрудника"
                                        IdPrefix="custresp"
+                                       IsReadOnly="@IsReadOnly"
                                        Items="EditViewModel.CustomerResponsibleItems"
                                        OnAdd="EditViewModel.AddCustomerResponsibleItem"
                                        OnRemove="EditViewModel.RemoveCustomerResponsibleItem" />
@@ -117,7 +119,7 @@
 
                         <div class="d-flex align-items-center gap-2">
                             <div class="form-check mb-0">
-                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.SalesResponsibleFilter" id="salesResponsibleFilter" />
+                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.SalesResponsibleFilter" id="salesResponsibleFilter" disabled="@IsReadOnly" />
                                 <label class="form-check-label small" for="salesResponsibleFilter">
                                     Фильтр по ответственному за продажу
                                 </label>
@@ -134,6 +136,7 @@
                             <KpiFilter Title="Сотрудники (ответственный за продажу)"
                                        AddButtonText="Добавить сотрудника"
                                        IdPrefix="salesresp"
+                                       IsReadOnly="@IsReadOnly"
                                        Items="EditViewModel.SalesResponsibleItems"
                                        OnAdd="EditViewModel.AddSalesResponsibleItem"
                                        OnRemove="EditViewModel.RemoveSalesResponsibleItem" />
@@ -141,7 +144,7 @@
 
                         <div class="d-flex align-items-center gap-2">
                             <div class="form-check mb-0">
-                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.ProductResponsibleFilter" id="productResponsibleFilter" />
+                                <input class="form-check-input" type="checkbox" @bind="EditViewModel.ProductResponsibleFilter" id="productResponsibleFilter" disabled="@IsReadOnly" />
                                 <label class="form-check-label small" for="productResponsibleFilter">
                                     Фильтр по ответственному за закуп
                                 </label>
@@ -158,6 +161,7 @@
                             <KpiFilter Title="Сотрудники (ответственный за закуп)"
                                        AddButtonText="Добавить сотрудника"
                                        IdPrefix="prodresp"
+                                       IsReadOnly="@IsReadOnly"
                                        Items="EditViewModel.ProductResponsibleItems"
                                        OnAdd="EditViewModel.AddProductResponsibleItem"
                                        OnRemove="EditViewModel.RemoveProductResponsibleItem" />
@@ -167,6 +171,7 @@
                     <KpiFilter Title="Фильтр Клиенты"
                                AddButtonText="Добавить клиента"
                                IdPrefix="cust"
+                               IsReadOnly="@IsReadOnly"
                                Items="EditViewModel.CustomerFilter"
                                OnAdd="EditViewModel.AddCustomerFilter"
                                OnRemove="EditViewModel.RemoveCustomerFilter" />
@@ -174,6 +179,7 @@
                     <KpiFilter Title="Фильтр Поставщики"
                                AddButtonText="Добавить поставщика"
                                IdPrefix="cust"
+                               IsReadOnly="@IsReadOnly"
                                Items="EditViewModel.SupplierFilter"
                                OnAdd="EditViewModel.AddSupplierFilter"
                                OnRemove="EditViewModel.RemoveSupplierFilter" />
@@ -181,6 +187,7 @@
                     <KpiFilter Title="Фильтр Продукты"
                                AddButtonText="Добавить продукт"
                                IdPrefix="prod"
+                               IsReadOnly="@IsReadOnly"
                                Items="EditViewModel.ProductFilter"
                                OnAdd="EditViewModel.AddProductFilter"
                                OnRemove="EditViewModel.RemoveProductFilter" />
@@ -188,6 +195,7 @@
                     <KpiFilter Title="Фильтр Cтытусы продуктов"
                                AddButtonText="Добавить Статус"
                                IdPrefix="stat"
+                               IsReadOnly="@IsReadOnly"
                                Items="EditViewModel.ProductStatusFilter"
                                OnAdd="EditViewModel.AddProductStatusFilter"
                                OnRemove="EditViewModel.RemoveProductStatusFilter" />
@@ -195,6 +203,7 @@
                         <KpiFilter Title="Фильтр Организации"
                                    AddButtonText="Добавить организацию"
                                    IdPrefix="comp"
+                                   IsReadOnly="@IsReadOnly"
                                    Items="EditViewModel.CompanyFilter"
                                    OnAdd="EditViewModel.AddCompanyFilter"
                                    OnRemove="EditViewModel.RemoveCompanyFilter" />
@@ -202,10 +211,13 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" @onclick="OnCancel">Отмена</button>
-                    <button type="button" class="btn btn-success btn-sm" @onclick="HandleSave" disabled="@EditViewModel.IsSaving">
-                        @(EditViewModel.IsSaving ? "Сохранение..." : "Сохранить")
-                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" @onclick="OnCancel">@(IsReadOnly ? "Закрыть" : "Отмена")</button>
+                    @if (!IsReadOnly)
+                    {
+                        <button type="button" class="btn btn-success btn-sm" @onclick="HandleSave" disabled="@EditViewModel.IsSaving">
+                            @(EditViewModel.IsSaving ? "Сохранение..." : "Сохранить")
+                        </button>
+                    }
                 </div>
             </div>
         </div>
@@ -215,6 +227,7 @@
 @code {
     [Parameter] public KpiRowModel? Kpi { get; set; }
     [Parameter] public bool IsNew { get; set; } = false;
+    [Parameter] public bool IsReadOnly { get; set; }
     [Parameter] public EventCallback OnSaved { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
     EditKpiViewModel EditViewModel = null!;
@@ -226,6 +239,9 @@
 
     private async Task HandleSave()
     {
+        if (IsReadOnly)
+            return;
+
         if (!EditViewModel.IsValid())
             return;
 
