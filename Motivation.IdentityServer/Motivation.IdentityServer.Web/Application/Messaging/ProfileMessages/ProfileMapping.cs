@@ -1,6 +1,7 @@
 ﻿using Calabonga.Utils.Extensions;
 using Motivation.IdentityServer.Infrastructure;
 using Motivation.IdentityServer.Web.Application.Messaging.ProfileMessages.ViewModels;
+using OpenIddict.Abstractions;
 using System.Security.Claims;
 
 namespace Motivation.IdentityServer.Web.Application.Messaging.ProfileMessages
@@ -24,11 +25,12 @@ namespace Motivation.IdentityServer.Web.Application.Messaging.ProfileMessages
 
             return new ApplicationUser
             {
-                UserName = source.Email,
-                Email = source.Email,
+                UserName = source.UserName,
                 EmailConfirmed = true,
                 FirstName = source.FirstName,
+                SecondName = source.SecondName,
                 LastName = source.LastName,
+                EmployeeCode = source.EmployeeCode,
                 PhoneNumberConfirmed = true
             };
         }
@@ -66,13 +68,27 @@ namespace Motivation.IdentityServer.Web.Application.Messaging.ProfileMessages
                 return null;
             }
 
+            var id = ClaimsHelper.GetValue<Guid>(source, OpenIddictConstants.Claims.Subject);
+            if (id == Guid.Empty)
+            {
+                id = ClaimsHelper.GetValue<Guid>(source, ClaimTypes.NameIdentifier);
+            }
+
+            var roles = ClaimsHelper.GetValues<string>(source, OpenIddictConstants.Claims.Role);
+            if (!roles.Any())
+            {
+                roles = ClaimsHelper.GetValues<string>(source, ClaimTypes.Role);
+            }
+
             return new UserProfileViewModel
             {
-                Id = ClaimsHelper.GetValue<Guid>(source, ClaimTypes.NameIdentifier),
-                FirstName = ClaimsHelper.GetValue<string>(source, ClaimTypes.GivenName),
-                LastName = ClaimsHelper.GetValue<string>(source, ClaimTypes.Surname),
-                Email = ClaimsHelper.GetValue<string>(source, ClaimTypes.Name),
-                Roles = ClaimsHelper.GetValues<string>(source, ClaimTypes.Role),
+                Id = id,
+                FirstName = ClaimsHelper.GetValue<string>(source, ClaimTypes.GivenName) ?? string.Empty,
+                LastName = ClaimsHelper.GetValue<string>(source, ClaimTypes.Surname) ?? string.Empty,
+                Email = ClaimsHelper.GetValue<string>(source, OpenIddictConstants.Claims.Name)
+                    ?? ClaimsHelper.GetValue<string>(source, ClaimTypes.Name)
+                    ?? string.Empty,
+                Roles = roles,
                 PhoneNumber = ClaimsHelper.GetValue<string>(source, ClaimTypes.MobilePhone),
                 PositionName = ClaimsHelper.GetValue<string>(source, ClaimTypes.Actor)
             };

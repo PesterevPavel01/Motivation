@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using Motivation.IdentityServer.Domain.Base;
 using Motivation.IdentityServer.Infrastructure;
+using OpenIddict.Abstractions;
 using System.Security.Claims;
 
 namespace Motivation.IdentityServer.Web.Definitions.Authorizations
@@ -45,11 +47,23 @@ namespace Motivation.IdentityServer.Web.Definitions.Authorizations
             if (!string.IsNullOrWhiteSpace(user.FirstName))
             {
                 ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(ClaimTypes.GivenName, user.FirstName));
+                ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(OpenIddictConstants.Claims.GivenName, user.FirstName));
+            }
+
+            if (!string.IsNullOrWhiteSpace(user.SecondName))
+            {
+                ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(OpenIddictConstants.Claims.MiddleName, user.SecondName));
             }
 
             if (!string.IsNullOrWhiteSpace(user.LastName))
             {
                 ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(ClaimTypes.Surname, user.LastName));
+                ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(OpenIddictConstants.Claims.FamilyName, user.LastName));
+            }
+
+            if (!string.IsNullOrWhiteSpace(user.EmployeeCode))
+            {
+                ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(AppData.EmployeeCodeClaim, user.EmployeeCode));
             }
 
             return principal;

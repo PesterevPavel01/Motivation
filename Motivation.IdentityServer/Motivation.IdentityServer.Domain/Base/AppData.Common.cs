@@ -37,6 +37,16 @@
         public const string PolicyReadAccess = "ReadAccess";
 
         /// <summary>
+        /// Policy name for matrix read-only access (Administrator, Manager or Employee)
+        /// </summary>
+        public const string PolicyMatrixReadAccess = "MatrixReadAccess";
+
+        /// <summary>
+        /// Claim type for employee code
+        /// </summary>
+        public const string EmployeeCodeClaim = "employee_code";
+
+        /// <summary>
         /// Default scope name for API
         /// </summary>
         public const string ScopeApi = "api";
@@ -61,6 +71,11 @@
         /// </summary>
         public const string ManagerRoleName = "Manager";
 
+        /// <summary>
+        /// "Employee"
+        /// </summary>
+        public const string EmployeeRoleName = "Employee";
+
 
         /// <summary>
         /// Roles
@@ -71,6 +86,7 @@
             {
                 yield return SystemAdministratorRoleName;
                 yield return ManagerRoleName;
+                yield return EmployeeRoleName;
             }
         }
     }

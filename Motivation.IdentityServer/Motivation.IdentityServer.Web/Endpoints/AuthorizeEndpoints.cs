@@ -3,6 +3,7 @@ using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Motivation.IdentityServer.Domain.Base;
 using Motivation.IdentityServer.Infrastructure;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
@@ -103,7 +104,16 @@ namespace Motivation.IdentityServer.Web.Endpoints
                     {
                         // If the "profile" scope was granted, allow the "name" claim to be
                         // added to the access and identity tokens derived from the principal.
-                        OpenIddictConstants.Claims.Name when claim.Subject!.HasScope(OpenIddictConstants.Scopes.Profile) => new[]
+                        OpenIddictConstants.Claims.Name or
+                        OpenIddictConstants.Claims.GivenName or
+                        OpenIddictConstants.Claims.FamilyName or
+                        OpenIddictConstants.Claims.MiddleName
+                            when claim.Subject!.HasScope(OpenIddictConstants.Scopes.Profile) => new[]
+                        {
+                            OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
+                        },
+
+                        AppData.EmployeeCodeClaim => new[]
                         {
                             OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
                         },

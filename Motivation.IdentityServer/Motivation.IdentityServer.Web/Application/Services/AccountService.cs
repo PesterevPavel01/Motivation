@@ -81,7 +81,7 @@ namespace Motivation.IdentityServer.Web.Application.Services
 
             await using var transaction = await _unitOfWork.BeginTransactionAsync();
             var result = await _userManager.CreateAsync(user!, model.Password);
-            const string role = AppData.ManagerRoleName;
+            const string role = AppData.EmployeeRoleName;
 
             if (result.Succeeded)
             {
@@ -98,12 +98,16 @@ namespace Motivation.IdentityServer.Web.Application.Services
                     return Operation.Error("ApplicationUserProfile is null");
                 }
 
+                profile.ApplicationUser = user;
                 var profileRepository = _unitOfWork.GetRepository<ApplicationUserProfile>();
 
                 await profileRepository.InsertAsync(profile!, cancellationToken);
                 await _unitOfWork.SaveChangesAsync();
                 if (_unitOfWork.Result.Ok)
                 {
+                    user!.ApplicationUserProfileId = profile.Id;
+                    user.ApplicationUserProfile = profile;
+                    await _userManager.UpdateAsync(user);
                     var principal = await _claimsFactory.CreateAsync(user!);
                     var mapped = principal.MapToProfileViewModel();
                     if (mapped is null)
@@ -120,7 +124,7 @@ namespace Motivation.IdentityServer.Web.Application.Services
             var errors = result.Errors.Select(x => $"{x.Code}: {x.Description}");
             var errorMessage = string.Join(", ", errors);
             await transaction.RollbackAsync(cancellationToken);
-            _logger.LogError("User {User} creation failed with {Errors}", model.Email, errorMessage);
+            _logger.LogError("User {User} creation failed with {Errors}", model.UserName, errorMessage);
             return await Task.FromResult(Operation.Error(errorMessage));
         }
 

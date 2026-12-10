@@ -8,12 +8,27 @@ namespace Motivation.IdentityServer.Web.Application.Messaging.ProfileMessages.Vi
     public class RegisterViewModel
     {
         /// <summary>
+        /// UserName (login)
+        /// </summary>
+        [Required]
+        [StringLength(50, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 2)]
+        [Display(Name = "User Name")]
+        public string UserName { get; set; } = null!;
+
+        /// <summary>
         /// FirstName
         /// </summary>
         [Required]
         [StringLength(50, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 2)]
         [Display(Name = "First Name")]
         public string FirstName { get; set; } = null!;
+
+        /// <summary>
+        /// SecondName (Patronymic)
+        /// </summary>
+        [StringLength(50, ErrorMessage = "The {0} must be at max {1} characters long.")]
+        [Display(Name = "Second Name")]
+        public string? SecondName { get; set; }
 
         /// <summary>
         /// LastName
@@ -24,18 +39,18 @@ namespace Motivation.IdentityServer.Web.Application.Messaging.ProfileMessages.Vi
         public string LastName { get; set; } = null!;
 
         /// <summary>
-        /// Email
+        /// Employee code in HRService
         /// </summary>
         [Required]
-        [EmailAddress]
-        [Display(Name = "Email")]
-        public string Email { get; set; } = null!;
+        [StringLength(50)]
+        [Display(Name = "Employee Code")]
+        public string EmployeeCode { get; set; } = null!;
 
         /// <summary>
         /// Password
         /// </summary>
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 8)]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; } = null!;

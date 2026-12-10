@@ -14,9 +14,19 @@ namespace Motivation.IdentityServer.Infrastructure
         public string? FirstName { get; set; }
 
         /// <summary>
+        /// SecondName (Middle name / Patronymic)
+        /// </summary>
+        public string? SecondName { get; set; }
+
+        /// <summary>
         /// LastName
         /// </summary>
         public string? LastName { get; set; }
+
+        /// <summary>
+        /// Employee code in HRService
+        /// </summary>
+        public string? EmployeeCode { get; set; }
 
         /// <summary>
         /// Profile identity
