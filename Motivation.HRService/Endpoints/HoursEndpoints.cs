@@ -62,7 +62,7 @@ internal static class HoursEndpointsDefinitionExtensions
 
             return Results.Ok(currentModel);
         })
-        .RequireAuthorization(AppData.PolicyReadAccess)
+        .RequireAuthorization(AppData.PolicyMatrixReadAccess)
         .Produces(200)
         .ProducesProblem(401)
         .WithOpenApi();

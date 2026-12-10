@@ -150,6 +150,23 @@ namespace Motivation.HRService.Endpoints
             .ProducesProblem(401)
             .WithOpenApi();
 
+            group.MapGet("me", async ([FromServices] IMediator mediator, HttpContext context) =>
+            {
+                var employeeCode = context.User.FindFirst(AppData.EmployeeCodeClaim)?.Value;
+                if (string.IsNullOrWhiteSpace(employeeCode))
+                    return Results.BadRequest("В профиле пользователя не указан код сотрудника.");
+
+                var result = await mediator.Send(new GetEmployeeByCode.Request(employeeCode), context.RequestAborted);
+                if (!result.Ok)
+                    return Results.BadRequest(result.Error);
+                return Results.Ok(result.Result);
+            })
+            .RequireAuthorization(AppData.PolicyMatrixReadAccess)
+            .Produces<EmployeeDto>(200)
+            .ProducesProblem(400)
+            .ProducesProblem(401)
+            .WithOpenApi();
+
             group.MapGet("by-first-name/{firstName}", async ([FromServices] IMediator mediator, [FromRoute] string firstName, HttpContext context)
                 =>
             {
