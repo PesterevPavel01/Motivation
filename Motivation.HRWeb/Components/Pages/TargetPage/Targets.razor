@@ -4,7 +4,7 @@
 @using Motivation.HRWeb.Components.Pages.TargetPage.ViewModels
 @using Motivation.HRWeb.Application;
 @inject TargetsViewModel ViewModel
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator,Manager")]
 
 <PageTitle>Показатели</PageTitle>
 

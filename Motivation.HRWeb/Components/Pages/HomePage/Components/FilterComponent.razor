@@ -17,20 +17,33 @@
     </div>
     <div class="filter-field filter-field--employee">
         <label class="filter-label">Сотрудник</label>
-        <select class="form-select filter-control"
-                @bind="ViewModel.Filter.EmployeeCode"
-                @bind:after="ViewModel.OnEmployeeChanged">
-            <option value="">-- Выберите --</option>
-            @foreach (var emp in ViewModel.Filter.Employees ?? new())
-            {
-                <option value="@emp.Code">@emp.FullName</option>
-            }
-        </select>
+        @if (ViewModel.IsEmployeeLocked)
+        {
+            <input type="text"
+                   class="form-control filter-control"
+                   value="@ViewModel.LockedEmployeeDisplayName"
+                   readonly />
+        }
+        else
+        {
+            <select class="form-select filter-control"
+                    @bind="ViewModel.Filter.EmployeeCode"
+                    @bind:after="ViewModel.OnEmployeeChanged">
+                <option value="">-- Выберите --</option>
+                @foreach (var emp in ViewModel.Filter.Employees ?? new())
+                {
+                    <option value="@emp.Code">@emp.FullName</option>
+                }
+            </select>
+        }
     </div>
     <div class="filter-field filter-field--position">
         <label class="filter-label">Должность</label>
         <select class="form-select filter-control" @bind="ViewModel.Filter.PositionCode">
-            <option value="">-- Все --</option>
+            @if (!ViewModel.IsEmployeeLocked)
+            {
+                <option value="">-- Все --</option>
+            }
             @if (ViewModel.Filter.Positions?.Any() == true)
             {
                 @foreach (var pos in ViewModel.Filter.Positions)

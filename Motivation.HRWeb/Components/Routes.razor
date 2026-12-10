@@ -2,7 +2,19 @@
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
-                <RedirectToLogin />
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="container py-4">
+                        <div class="alert alert-warning" role="alert">
+                            У вас нет прав для просмотра этой страницы.
+                        </div>
+                        <a href="/" class="btn btn-primary">Перейти к Матрице</a>
+                    </div>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
             </NotAuthorized>
         </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1"/>

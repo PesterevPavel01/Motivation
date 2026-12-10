@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using Motivation.HRWeb.Components.Pages.PositionsPage.Modals
 @using Motivation.HRWeb.Application
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator,Manager")]
 
 <PageTitle>Должности</PageTitle>
 

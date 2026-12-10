@@ -20,8 +20,12 @@
         <nav class="nav flex-column gap-1">
             @RenderItems(MenuProvider.PublicItems)
 
-            <AuthorizeView>
+            <AuthorizeView Roles="Administrator,Manager">
                 @RenderItems(MenuProvider.AuthorizedItems)
+            </AuthorizeView>
+
+            <AuthorizeView Roles="Administrator">
+                @RenderItems(MenuProvider.AdminItems)
             </AuthorizeView>
         </nav>
     </div>

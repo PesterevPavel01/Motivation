@@ -5,6 +5,7 @@ using Motivation.HRWeb.Application;
 using Motivation.HRWeb.Application.Mappings;
 using Motivation.HRWeb.Application.Messages.EmployeeMessages;
 using Motivation.HRWeb.Application.Messages.TimeStandardHours;
+using Motivation.HRWeb.Application.Services;
 using Motivation.HRWeb.Application.Services.MatrixSummary;
 using Motivation.HRWeb.Components.Pages.HomePage.Helpers;
 using Motivation.HRWeb.Components.Pages.HomePage.Models;
@@ -17,16 +18,19 @@ public class HomeViewModel : IDisposable
     private readonly IMediator _mediator;
     private readonly NavigationManager _navigationManager;
     private readonly IMatrixSummaryBuilder _summaryBuilder;
+    private readonly IMatrixEmployeeProvider _employeeProvider;
     private MatrixSummaryContext? _currentContext;
 
     public HomeViewModel(
         IMediator mediator,
         NavigationManager navigationManager,
-        IMatrixSummaryBuilder summaryBuilder)
+        IMatrixSummaryBuilder summaryBuilder,
+        IMatrixEmployeeProvider employeeProvider)
     {
         _mediator = mediator;
         _navigationManager = navigationManager;
         _summaryBuilder = summaryBuilder;
+        _employeeProvider = employeeProvider;
     }
 
     public List<HomeModel> LeftTableData { get; set; } = [];
@@ -62,19 +66,14 @@ public class HomeViewModel : IDisposable
 
         try
         {
-            var employeeResult = await _mediator.Send(new GetAllEmployees.Request());
-            if (!employeeResult.Ok || employeeResult.Result == null)
+            var employeeResult = await _employeeProvider.GetEmployeeForMatrixAsync(employeeCode);
+            if (!employeeResult.Ok || employeeResult.Result is null)
             {
-                ErrorMessage = "Не удалось загрузить данные сотрудника";
+                ErrorMessage = employeeResult.Error ?? "Не удалось загрузить данные сотрудника";
                 return;
             }
 
-            var employee = employeeResult.Result.FirstOrDefault(e => e.Code == employeeCode);
-            if (employee == null)
-            {
-                ErrorMessage = "Сотрудник не найден";
-                return;
-            }
+            var employee = employeeResult.Result;
 
             var position = employee.Positions?.FirstOrDefault(p => p.Position?.Code == positionCode);
             if (position == null)

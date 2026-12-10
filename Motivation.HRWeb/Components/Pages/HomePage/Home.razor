@@ -37,6 +37,11 @@
     </div>
 }
 
+@if (!string.IsNullOrEmpty(FilterViewModel.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@FilterViewModel.ErrorMessage</div>
+}
+
 @if (!string.IsNullOrEmpty(HomeViewModel.ErrorMessage))
 {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -59,7 +64,11 @@ else
 {
     @if (!HomeViewModel.KpiTableData.Any())
     {
-        <div class="alert alert-info">Нет данных для отображения. Выберите сотрудника и нажмите "Применить".</div>
+        <div class="alert alert-info">
+            @(FilterViewModel.IsEmployeeLocked
+                ? "Нет данных для отображения за выбранный период."
+                : "Нет данных для отображения. Выберите сотрудника и нажмите \"Применить\".")
+        </div>
     }
     else
     {
@@ -117,5 +126,9 @@ else
     protected override async Task OnInitializedAsync()
     {
         await FilterViewModel.LoadEmployeesAsync();
+        if (FilterViewModel.IsEmployeeLocked && !string.IsNullOrEmpty(FilterViewModel.Filter.EmployeeCode))
+        {
+            await ApplyFilter();
+        }
     }
 }

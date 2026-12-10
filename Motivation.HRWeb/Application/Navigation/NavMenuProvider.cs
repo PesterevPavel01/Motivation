@@ -22,4 +22,9 @@ public sealed class NavMenuProvider : INavMenuProvider
         new("KPI", "kpis", "bi-graph-up-arrow"),
         new("Цели", "targets", "bi-bullseye")
     ];
+
+    public IReadOnlyList<NavMenuItem> AdminItems { get; } =
+    [
+        new("Регистрация", "register", "bi-person-plus")
+    ];
 }

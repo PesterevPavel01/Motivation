@@ -1,0 +1,95 @@
+@page "/register"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using Motivation.HRWeb.Components.Pages.RegisterPage.ViewModels
+@attribute [Authorize(Roles = "Administrator")]
+@inject RegisterUserViewModel ViewModel
+
+<PageTitle>Регистрация пользователя</PageTitle>
+
+<div class="container py-4" style="max-width: 640px;">
+    <h1 class="mb-4">Регистрация пользователя (Employee)</h1>
+
+    @if (!string.IsNullOrEmpty(ViewModel.SuccessMessage))
+    {
+        <div class="alert alert-success" role="alert">@ViewModel.SuccessMessage</div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewModel.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@ViewModel.ErrorMessage</div>
+    }
+
+    <EditForm Model="ViewModel.Model" OnValidSubmit="ViewModel.SubmitAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger mb-3" />
+
+        <div class="mb-3">
+            <label class="form-label">Сотрудник из справочника</label>
+            <select class="form-select"
+                    value="@ViewModel.Model.EmployeeCode"
+                    @onchange="e => ViewModel.OnEmployeeSelected(e.Value?.ToString())">
+                <option value="">-- Выберите сотрудника (заполнит ФИО и код) --</option>
+                @foreach (var emp in ViewModel.Employees)
+                {
+                    <option value="@emp.Code">@emp.FullName</option>
+                }
+            </select>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Имя</label>
+                <InputText class="form-control" @bind-Value="ViewModel.Model.FirstName" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Фамилия</label>
+                <InputText class="form-control" @bind-Value="ViewModel.Model.LastName" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Отчество</label>
+                <InputText class="form-control" @bind-Value="ViewModel.Model.SecondName" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Логин (для входа)</label>
+            <InputText class="form-control" @bind-Value="ViewModel.Model.UserName" />
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">Пароль (мин. 8 символов)</label>
+                <div class="input-group">
+                    <InputText class="form-control" type="@(showPassword ? "text" : "password")" @bind-Value="ViewModel.Model.Password" />
+                    <button type="button" class="btn btn-outline-secondary" @onclick="() => showPassword = !showPassword" title="Показать/скрыть пароль">
+                        <i class="bi @(showPassword ? "bi-eye-slash" : "bi-eye")"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Подтверждение пароля</label>
+                <div class="input-group">
+                    <InputText class="form-control" type="@(showConfirmPassword ? "text" : "password")" @bind-Value="ViewModel.Model.ConfirmPassword" />
+                    <button type="button" class="btn btn-outline-secondary" @onclick="() => showConfirmPassword = !showConfirmPassword" title="Показать/скрыть пароль">
+                        <i class="bi @(showConfirmPassword ? "bi-eye-slash" : "bi-eye")"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@ViewModel.IsSubmitting">
+            @(ViewModel.IsSubmitting ? "Создание..." : "Зарегистрировать сотрудника")
+        </button>
+    </EditForm>
+</div>
+
+@code {
+    private bool showPassword;
+    private bool showConfirmPassword;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ViewModel.LoadEmployeesAsync();
+    }
+}

@@ -1,6 +1,5 @@
-﻿using Mediator;
-using Microsoft.AspNetCore.Components;
-using Motivation.HRWeb.Application.Messages.EmployeeMessages;
+﻿using Microsoft.AspNetCore.Components;
+using Motivation.HRWeb.Application.Services;
 using Motivation.HRWeb.Exceptions;
 using Motivation.HRWeb.Components.Pages.HomePage.Models;
 
@@ -8,16 +7,23 @@ namespace Motivation.HRWeb.Components.Pages.HomePage.ViewModels;
 
 public partial class FilterViewModel : IDisposable
 {
-    private readonly IMediator _mediator;
+    private readonly IMatrixEmployeeProvider _employeeProvider;
     private readonly NavigationManager _navigationManager;
+    private readonly ICurrentUserContext _currentUserContext;
 
-    public FilterViewModel(IMediator mediator, NavigationManager navigationManager)
+    public FilterViewModel(
+        IMatrixEmployeeProvider employeeProvider,
+        NavigationManager navigationManager,
+        ICurrentUserContext currentUserContext)
     {
-        _mediator = mediator;
+        _employeeProvider = employeeProvider;
         _navigationManager = navigationManager;
+        _currentUserContext = currentUserContext;
     }
 
     public FilterModel Filter { get; set; } = new();
+    public bool IsEmployeeLocked { get; private set; }
+    public string LockedEmployeeDisplayName { get; private set; } = string.Empty;
     public bool IsLoading { get; set; }
     public string? ErrorMessage { get; set; }
 
@@ -35,10 +41,24 @@ public partial class FilterViewModel : IDisposable
 
         try
         {
-            var result = await _mediator.Send(new GetAllEmployees.Request());
-            if (result.Ok && result.Result != null)
+            ErrorMessage = null;
+            IsEmployeeLocked = await _currentUserContext.IsEmployeeOnlyAsync();
+            if (IsEmployeeLocked)
+                LockedEmployeeDisplayName = await _currentUserContext.GetEmployeeDisplayNameAsync();
+
+            var result = await _employeeProvider.GetAvailableEmployeesAsync();
+            if (!result.Ok || result.Result is null)
             {
-                Filter.Employees = result.Result.ToList();
+                ErrorMessage = result.Error ?? "Не удалось загрузить данные сотрудника";
+                return;
+            }
+
+            Filter.Employees = result.Result.ToList();
+            if (IsEmployeeLocked && Filter.Employees.FirstOrDefault() is { } currentEmployee)
+            {
+                Filter.EmployeeCode = currentEmployee.Code;
+                OnEmployeeChanged();
+                Filter.PositionCode = Filter.Positions?.FirstOrDefault()?.Code;
             }
         }
         catch (RedirectToLoginException)

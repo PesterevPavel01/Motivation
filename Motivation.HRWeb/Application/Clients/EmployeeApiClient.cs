@@ -20,6 +20,14 @@ public class EmployeeApiClient : BaseApiClient
         return employees;
     }
 
+    public async Task<Operation<EmployeeDto?, string>> GetCurrentAsync(CancellationToken cancellationToken)
+    {
+        var employee = await SendAsync<EmployeeDto>(HttpMethod.Get, "/api/employees/me", null, cancellationToken);
+        if (!employee.Ok)
+            return Operation.Error(employee.Error);
+        return employee;
+    }
+
     public async Task<Operation<bool, string>> CreateAsync(EmployeeCreateDto dto, CancellationToken cancellationToken)
     {
         var createResult = await SendAsync<bool>(HttpMethod.Post, "/api/employees/create", dto, cancellationToken);

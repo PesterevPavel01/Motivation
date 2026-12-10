@@ -13,7 +13,12 @@ public interface INavMenuProvider
     IReadOnlyList<NavMenuItem> PublicItems { get; }
 
     /// <summary>
-    /// Пункты меню, доступные только авторизованным пользователям.
+    /// Пункты меню, доступные только авторизованным пользователям (Administrator, Manager).
     /// </summary>
     IReadOnlyList<NavMenuItem> AuthorizedItems { get; }
+
+    /// <summary>
+    /// Пункты меню, доступные только администратору.
+    /// </summary>
+    IReadOnlyList<NavMenuItem> AdminItems { get; }
 }

@@ -8,7 +8,7 @@
 @using Motivation.HRWeb.Application;
 @inject ExtraPartAndDeductionViewModel ViewModel
 @inject NavigationManager NavigationManager
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator,Manager")]
 
 <PageTitle>Премии и штрафы</PageTitle>
 
