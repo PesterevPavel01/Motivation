@@ -13,6 +13,8 @@ public class OpenIddictDefinition : AppDefinition
 {
     public override void ConfigureServices(WebApplicationBuilder builder)
     {
+        builder.Services.AddSingleton<OidcRemoteFailureHandler>();
+
         builder.Services.AddAuthentication(options =>
         {
             options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -55,12 +57,9 @@ public class OpenIddictDefinition : AppDefinition
             options.Events = new OpenIdConnectEvents
             {
                 OnRemoteFailure = context =>
-                {
-                    // Редирект на /Error вместо /authentication/login защищает от бесконечного цикла
-                    context.Response.Redirect("/Error");
-                    context.HandleResponse();
-                    return Task.CompletedTask;
-                },
+                    context.HttpContext.RequestServices
+                        .GetRequiredService<OidcRemoteFailureHandler>()
+                        .HandleAsync(context),
                 OnTicketReceived = context =>
                 {
                     if (context.Properties is null)

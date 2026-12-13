@@ -15,7 +15,9 @@ namespace Motivation.HRWeb.Extensions
     /// https://github.com/dotnet/aspnetcore/issues/8175
     /// </summary>
     /// <param name="oidcOptionsMonitor"></param>
-    internal sealed class CookieOidcRefresher(IOptionsMonitor<OpenIdConnectOptions> oidcOptionsMonitor)
+    internal sealed class CookieOidcRefresher(
+        IOptionsMonitor<OpenIdConnectOptions> oidcOptionsMonitor,
+        ILogger<CookieOidcRefresher> logger)
     {
         private readonly OpenIdConnectProtocolValidator _oidcTokenValidator = new()
         {
@@ -39,6 +41,27 @@ namespace Motivation.HRWeb.Extensions
                 return;
             }
 
+            try
+            {
+                await RefreshTokensAsync(validateContext, oidcOptions, now);
+            }
+            catch (OperationCanceledException) when (validateContext.HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "OIDC cookie token refresh threw an exception; rejecting stale principal for clean re-login.");
+                validateContext.RejectPrincipal();
+            }
+        }
+
+        private async Task RefreshTokensAsync(
+            CookieValidatePrincipalContext validateContext,
+            OpenIdConnectOptions oidcOptions,
+            DateTimeOffset now)
+        {
+
             var oidcConfiguration = await oidcOptions.ConfigurationManager!.GetConfigurationAsync(validateContext.HttpContext.RequestAborted);
             var tokenEndpoint = oidcConfiguration.TokenEndpoint ?? throw new InvalidOperationException("Cannot refresh cookie. TokenEndpoint missing!");
 
@@ -54,6 +77,7 @@ namespace Motivation.HRWeb.Extensions
 
             if (!refreshResponse.IsSuccessStatusCode)
             {
+                logger.LogWarning("OIDC token refresh returned HTTP {StatusCode}; rejecting principal.", (int)refreshResponse.StatusCode);
                 validateContext.RejectPrincipal();
                 return;
             }
@@ -76,6 +100,7 @@ namespace Motivation.HRWeb.Extensions
 
             if (!validationResult.IsValid)
             {
+                logger.LogWarning(validationResult.Exception, "Refreshed OIDC id_token failed validation; rejecting principal.");
                 validateContext.RejectPrincipal();
                 return;
             }
