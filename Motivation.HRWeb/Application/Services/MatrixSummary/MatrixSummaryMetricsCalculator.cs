@@ -1,3 +1,4 @@
+using Motivation.HRWeb.Application.Services.MatrixIndicators;
 using Motivation.HRWeb.Components.Pages.HomePage.Models;
 
 namespace Motivation.HRWeb.Application.Services.MatrixSummary;
@@ -5,10 +6,9 @@ namespace Motivation.HRWeb.Application.Services.MatrixSummary;
 /// <summary>
 /// Однопроходный калькулятор итоговых агрегатов матрицы.
 /// </summary>
-public sealed class MatrixSummaryMetricsCalculator : IMatrixSummaryMetricsCalculator
+public sealed class MatrixSummaryMetricsCalculator(IMatrixIndicatorPolicy indicatorPolicy)
+    : IMatrixSummaryMetricsCalculator
 {
-    private const decimal WorkedHoursThresholdRatio = 0.75m;
-
     public MatrixSummaryMetrics Calculate(MatrixSummaryContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -50,7 +50,7 @@ public sealed class MatrixSummaryMetricsCalculator : IMatrixSummaryMetricsCalcul
         return (nonPieceMotivation, nonPieceBonus, pieceBonus);
     }
 
-    private static decimal CalculateWorkedHoursBonus(
+    private decimal CalculateWorkedHoursBonus(
         decimal? standardHours,
         decimal? actualHours,
         decimal nonPieceBonus)
@@ -58,9 +58,9 @@ public sealed class MatrixSummaryMetricsCalculator : IMatrixSummaryMetricsCalcul
         if (standardHours is not > 0m)
             return 0m;
 
-        var worked = actualHours ?? 0m;
-        var threshold = standardHours.Value * WorkedHoursThresholdRatio;
-        var factor = worked < threshold ? worked / standardHours.Value : 1m;
+        var factor = indicatorPolicy.IsWorkedHoursNormMet(actualHours, standardHours)
+            ? 1m
+            : (actualHours ?? 0m) / standardHours.Value;
 
         return nonPieceBonus * factor;
     }

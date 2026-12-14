@@ -1,4 +1,5 @@
 @using Motivation.HRWeb.Application
+@using Motivation.HRWeb.Application.Services.MatrixIndicators
 @using Motivation.HRWeb.Components.Pages.HomePage.Models
 
 @{
@@ -26,7 +27,7 @@
     <td class="num-cell">
         @if (plannedRow is not null)
         {
-            <span class="achievement-badge @GetAchievementBadgeClass(plannedRow.Achievement)">
+            <span class="achievement-badge @GetAchievementBadgeClass(plannedRow.AchievementStatus)">
                 @($"{ValueFormatter.FormatValue(plannedRow.Achievement)}%")
             </span>
         }
@@ -46,10 +47,10 @@
     private static string GetNumericCellClass(decimal? value)
         => value is null || value == 0m ? "num-cell cell-muted" : "num-cell";
 
-    private static string GetAchievementBadgeClass(decimal achievement) => achievement switch
+    private static string GetAchievementBadgeClass(MatrixIndicatorStatus status) => status switch
     {
-        >= 100m => "achievement-badge--success",
-        >= 80m => "achievement-badge--warning",
+        MatrixIndicatorStatus.Success => "achievement-badge--success",
+        MatrixIndicatorStatus.Warning => "achievement-badge--warning",
         _ => "achievement-badge--danger"
     };
 }

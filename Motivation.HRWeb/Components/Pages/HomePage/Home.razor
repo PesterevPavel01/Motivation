@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using Motivation.HRWeb.Application
+@using Motivation.HRWeb.Application.Services.MatrixIndicators
 @using Motivation.HRWeb.Components.Pages.HomePage.Components
 @using Motivation.HRWeb.Components.Pages.HomePage.Models
 @using Motivation.HRWeb.Components.Pages.HomePage.ViewModels
@@ -21,7 +22,7 @@
     <div class="kpi-cards-grid">
         @foreach (var item in HomeViewModel.LeftTableData)
         {
-            <div class="kpi-card">
+            <div class="kpi-card @GetCardAccentClass(item.Status)">
                 <div class="kpi-card-label">@item.Parameter</div>
                 <div class="kpi-card-value">@item.Value</div>
             </div>
@@ -131,4 +132,11 @@ else
             await ApplyFilter();
         }
     }
+
+    private static string GetCardAccentClass(MatrixIndicatorStatus status) => status switch
+    {
+        MatrixIndicatorStatus.Success => "kpi-card--success",
+        MatrixIndicatorStatus.Danger => "kpi-card--danger",
+        _ => string.Empty
+    };
 }

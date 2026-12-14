@@ -1,5 +1,6 @@
 ﻿using Motivation.Application.Mappings;
 using Motivation.Domain.Enum;
+using Motivation.HRWeb.Application.Services.MatrixIndicators;
 
 namespace Motivation.HRWeb.Components.Pages.HomePage.Models;
 
@@ -24,6 +25,7 @@ public sealed class PlannedKpiRowModel : KpiRowModel
     public decimal MotivationPart { get; set; }
     public decimal Achievement { get; set; }
     public decimal BonusPercent { get; set; }
+    public MatrixIndicatorStatus AchievementStatus { get; init; } = MatrixIndicatorStatus.Danger;
 }
 
 public sealed class ProgressiveKpiRowModel : KpiRowModel

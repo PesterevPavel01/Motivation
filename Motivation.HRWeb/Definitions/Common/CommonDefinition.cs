@@ -2,6 +2,9 @@
 using Motivation.HRWeb.Application.Clients;
 using Motivation.HRWeb.Application.Navigation;
 using Motivation.HRWeb.Application.Services;
+using Motivation.HRWeb.Application.Services.MatrixCards;
+using Motivation.HRWeb.Application.Services.MatrixIndicators;
+using Motivation.HRWeb.Application.Services.MatrixKpiRows;
 using Motivation.HRWeb.Application.Services.MatrixSummary;
 using Motivation.HRWeb.Application.Validators;
 using Motivation.HRWeb.Components;
@@ -51,38 +54,9 @@ public class CommonDefinition : AppDefinition
             });
 
         builder.Services.AddAuthorization();
-        builder.Services.AddScoped<EmployeeApiClient>();
-        builder.Services.AddScoped<IdentityApiClient>();
-        builder.Services.AddScoped<ICurrentUserContext, CurrentUserContext>();
-        builder.Services.AddScoped<IMatrixEmployeeProvider, MatrixEmployeeProvider>();
-        builder.Services.AddScoped<RegisterUserViewModel>();
-        builder.Services.AddScoped<EmployeesViewModel>();
-        builder.Services.AddScoped<FilterViewModel>();
-        builder.Services.AddScoped<CreateEmployeeModalViewModel>();
-        builder.Services.AddScoped<EditEmployeeModalViewModel>();
-        builder.Services.AddScoped<DeleteEmployeeModalViewModel>();
-        builder.Services.AddScoped<AssignEmployeeModalViewModel>();
-        builder.Services.AddScoped<DismissEmployeeModalViewModel>();
-        builder.Services.AddScoped<PositionApiClient>();
-        builder.Services.AddScoped<StandardHoursApiClient>();
-        builder.Services.AddScoped<KpiApiClient>();
-        builder.Services.AddScoped<TimeSheetViewModel>();
-        builder.Services.AddScoped<ExtraPartAndDeductionViewModel>();
-        builder.Services.AddScoped<EditExtraPartModalViewModel>();
-        builder.Services.AddScoped<KpiViewModel>();
-        builder.Services.AddScoped<EditKpiViewModel>();
-        builder.Services.AddScoped<TargetsViewModel>();
-        builder.Services.AddScoped<HomeViewModel>();
-        builder.Services.AddTransient<EditableFactCellViewModel>();
-        builder.Services.AddScoped<MeasurementUnitApiClient>();
-        builder.Services.AddScoped<IKpiValidator, KpiValidator>();
-        builder.Services.AddSingleton<INavMenuProvider, NavMenuProvider>();
-        builder.Services.AddScoped<IMatrixSummaryMetricsCalculator, MatrixSummaryMetricsCalculator>();
-        builder.Services.AddScoped<IMatrixSummaryBuilder, MatrixSummaryBuilder>();
-        builder.Services.AddScoped<IMatrixSummaryRowProvider, NonPieceRateSumSummaryRowProvider>();
-        builder.Services.AddScoped<IMatrixSummaryRowProvider, WorkedHoursBonusSummaryRowProvider>();
-        builder.Services.AddScoped<IMatrixSummaryRowProvider, DeductionSummaryRowProvider>();
-        builder.Services.AddScoped<IMatrixSummaryRowProvider, TotalSalarySummaryRowProvider>();
+        AddApiClients(builder.Services);
+        AddApplicationServices(builder.Services);
+        AddViewModels(builder.Services);
 
         builder.Services.AddMediator(options =>
         {
@@ -91,5 +65,52 @@ public class CommonDefinition : AppDefinition
 
         builder.Services.AddHttpClient();
         builder.Services.AddHttpContextAccessor();
+    }
+
+    private static void AddApiClients(IServiceCollection services)
+    {
+        services.AddScoped<EmployeeApiClient>();
+        services.AddScoped<IdentityApiClient>();
+        services.AddScoped<PositionApiClient>();
+        services.AddScoped<StandardHoursApiClient>();
+        services.AddScoped<KpiApiClient>();
+        services.AddScoped<MeasurementUnitApiClient>();
+    }
+
+    private static void AddApplicationServices(IServiceCollection services)
+    {
+        services.AddScoped<ICurrentUserContext, CurrentUserContext>();
+        services.AddScoped<IMatrixEmployeeProvider, MatrixEmployeeProvider>();
+        services.AddScoped<IKpiValidator, KpiValidator>();
+        services.AddSingleton<INavMenuProvider, NavMenuProvider>();
+        services.AddSingleton<IMatrixIndicatorPolicy, MatrixIndicatorPolicy>();
+        services.AddScoped<IMatrixCardsBuilder, MatrixCardsBuilder>();
+        services.AddScoped<IMatrixKpiRowsBuilder, MatrixKpiRowsBuilder>();
+        services.AddScoped<IMatrixSummaryMetricsCalculator, MatrixSummaryMetricsCalculator>();
+        services.AddScoped<IMatrixSummaryBuilder, MatrixSummaryBuilder>();
+        services.AddScoped<IMatrixSummaryRowProvider, NonPieceRateSumSummaryRowProvider>();
+        services.AddScoped<IMatrixSummaryRowProvider, WorkedHoursBonusSummaryRowProvider>();
+        services.AddScoped<IMatrixSummaryRowProvider, DeductionSummaryRowProvider>();
+        services.AddScoped<IMatrixSummaryRowProvider, TotalSalarySummaryRowProvider>();
+    }
+
+    private static void AddViewModels(IServiceCollection services)
+    {
+        services.AddScoped<RegisterUserViewModel>();
+        services.AddScoped<EmployeesViewModel>();
+        services.AddScoped<FilterViewModel>();
+        services.AddScoped<CreateEmployeeModalViewModel>();
+        services.AddScoped<EditEmployeeModalViewModel>();
+        services.AddScoped<DeleteEmployeeModalViewModel>();
+        services.AddScoped<AssignEmployeeModalViewModel>();
+        services.AddScoped<DismissEmployeeModalViewModel>();
+        services.AddScoped<TimeSheetViewModel>();
+        services.AddScoped<ExtraPartAndDeductionViewModel>();
+        services.AddScoped<EditExtraPartModalViewModel>();
+        services.AddScoped<KpiViewModel>();
+        services.AddScoped<EditKpiViewModel>();
+        services.AddScoped<TargetsViewModel>();
+        services.AddScoped<HomeViewModel>();
+        services.AddTransient<EditableFactCellViewModel>();
     }
 }
