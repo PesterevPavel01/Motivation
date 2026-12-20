@@ -11,6 +11,8 @@ namespace Motivation.HRWeb.Definitions.OpenIddict;
 
 public class OpenIddictDefinition : AppDefinition
 {
+    private const string AuthCookieName = ".Motivation.HRWeb.Auth";
+
     public override void ConfigureServices(WebApplicationBuilder builder)
     {
         builder.Services.AddSingleton<OidcRemoteFailureHandler>();
@@ -20,98 +22,98 @@ public class OpenIddictDefinition : AppDefinition
             options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             options.DefaultChallengeScheme = AppData.OidcSchemeName;
         })
-        .AddOpenIdConnect(AppData.OidcSchemeName, options =>
-        {
-            builder.Configuration.GetSection("OpenIDConnectSettings").Bind(options);
-            options.MetadataAddress = builder.Configuration["OpenIDConnectSettings:MetadataAddress"];
-            options.CallbackPath = "/signin-oidc";
-            options.SignedOutCallbackPath = "/signout-callback-oidc";
-            options.SignedOutRedirectUri = "/";
+        .AddOpenIdConnect(AppData.OidcSchemeName, options => ConfigureOidcOptions(builder.Configuration, options))
+        .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, ConfigureCookieOptions);
 
-            options.CorrelationCookie.Path = "/";
-            options.NonceCookie.Path = "/";
-            options.CorrelationCookie.SameSite = SameSiteMode.Lax;
-            options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
-            options.CorrelationCookie.HttpOnly = true;
+        ConfigureDataProtection(builder.Services);
 
-            options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-            options.ResponseType = OpenIdConnectResponseType.Code;
-            options.ResponseMode = OpenIdConnectResponseMode.Query;
-            options.RequireHttpsMetadata = false;
-            options.SaveTokens = true;
-            options.GetClaimsFromUserInfoEndpoint = true;
-            options.MapInboundClaims = false;
-            options.Scope.Add("offline_access");
+        builder.Services.ConfigureCookieOidcRefresh(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            AppData.OidcSchemeName);
+    }
 
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                NameClaimType = "name",
-                RoleClaimType = "role"
-            };
+    private static void ConfigureOidcOptions(IConfiguration configuration, OpenIdConnectOptions options)
+    {
+        configuration.GetSection("OpenIDConnectSettings").Bind(options);
+        options.MetadataAddress = configuration["OpenIDConnectSettings:MetadataAddress"];
+        options.CallbackPath = "/signin-oidc";
+        options.SignedOutCallbackPath = "/signout-callback-oidc";
+        options.SignedOutRedirectUri = "/";
+        options.RemoteAuthenticationTimeout = TimeSpan.FromHours(1);
 
-            options.BackchannelHttpHandler = new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-            };
+        ConfigureTransientCookie(options.CorrelationCookie);
+        ConfigureTransientCookie(options.NonceCookie);
 
-            options.Events = new OpenIdConnectEvents
-            {
-                OnRemoteFailure = context =>
-                    context.HttpContext.RequestServices
-                        .GetRequiredService<OidcRemoteFailureHandler>()
-                        .HandleAsync(context),
-                OnTicketReceived = context =>
-                {
-                    if (context.Properties is null)
-                    {
-                        return Task.CompletedTask;
-                    }
+        options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.ResponseType = OpenIdConnectResponseType.Code;
+        options.ResponseMode = OpenIdConnectResponseMode.Query;
+        options.RequireHttpsMetadata = false;
+        options.SaveTokens = true;
+        options.GetClaimsFromUserInfoEndpoint = true;
+        options.MapInboundClaims = false;
+        options.Scope.Add("offline_access");
+        options.TokenValidationParameters = new TokenValidationParameters { NameClaimType = "name", RoleClaimType = "role" };
+        options.BackchannelHttpHandler = new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, _, _, _) => true };
+        options.Events = CreateOidcEvents();
+    }
 
-                    // Сохраняем только нужные токены:
-                    // expires_at нужен для ConfigureCookieOidcRefresh,
-                    // id_token нужен для корректного выхода (/connect/logout)
-                    var tokensToKeep = context.Properties.GetTokens()
-                        .Where(token => token.Name is "access_token" or "refresh_token" or "expires_at" or "id_token")
-                        .ToList();
+    private static void ConfigureTransientCookie(CookieBuilder cookie)
+    {
+        cookie.Path = "/";
+        cookie.SameSite = SameSiteMode.Lax;
+        cookie.SecurePolicy = CookieSecurePolicy.Always;
+        cookie.HttpOnly = true;
+    }
 
-                    context.Properties.StoreTokens(tokensToKeep);
-                    return Task.CompletedTask;
-                },
-                OnRedirectToIdentityProvider = context =>
-                {
-                    var authority = context.Options.Authority?.TrimEnd('/');
-                    if (!string.IsNullOrEmpty(authority))
-                    {
-                        context.ProtocolMessage.IssuerAddress = authority + "/connect/authorize";
-                    }
-                    return Task.CompletedTask;
-                },
-                OnRedirectToIdentityProviderForSignOut = context =>
-                {
-                    var authority = context.Options.Authority?.TrimEnd('/');
-                    if (!string.IsNullOrEmpty(authority))
-                    {
-                        context.ProtocolMessage.IssuerAddress = authority + "/connect/logout";
-                    }
-                    return Task.CompletedTask;
-                }
-            };
-        })
-        .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-        {
-            options.Cookie.Name = ".AspNetCore.Cookies";
-            options.Cookie.Path = "/";
-            options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-            options.Cookie.SameSite = SameSiteMode.Lax;
-            options.SlidingExpiration = true;
-            options.ExpireTimeSpan = TimeSpan.FromHours(12);
-            options.Cookie.MaxAge = TimeSpan.FromDays(1);
-            options.LoginPath = "/authentication/login";
-            options.LogoutPath = "/authentication/logout";
-        });
+    private static OpenIdConnectEvents CreateOidcEvents() => new()
+    {
+        OnRemoteFailure = context =>
+            context.HttpContext.RequestServices.GetRequiredService<OidcRemoteFailureHandler>().HandleAsync(context),
+        OnTicketReceived = HandleTicketReceived,
+        OnRedirectToIdentityProvider = context => SetIssuerEndpoint(context, "/connect/authorize"),
+        OnRedirectToIdentityProviderForSignOut = context => SetIssuerEndpoint(context, "/connect/logout")
+    };
 
-        builder.Services.AddDataProtection()
+    private static Task HandleTicketReceived(TicketReceivedContext context)
+    {
+        context.HttpContext.RequestServices.GetRequiredService<OidcRemoteFailureHandler>().ClearRetryCookie(context.HttpContext);
+        if (context.Properties is null)
+            return Task.CompletedTask;
+
+        var tokensToKeep = context.Properties.GetTokens()
+            .Where(token => token.Name is "access_token" or "refresh_token" or "expires_at" or "id_token")
+            .ToList();
+
+        context.Properties.StoreTokens(tokensToKeep);
+        return Task.CompletedTask;
+    }
+
+    private static Task SetIssuerEndpoint(RedirectContext context, string endpointPath)
+    {
+        var authority = context.Options.Authority?.TrimEnd('/');
+        if (!string.IsNullOrEmpty(authority))
+            context.ProtocolMessage.IssuerAddress = authority + endpointPath;
+
+        return Task.CompletedTask;
+    }
+
+    private static void ConfigureCookieOptions(CookieAuthenticationOptions options)
+    {
+        options.Cookie.Name = AuthCookieName;
+        options.Cookie.Path = "/";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.SlidingExpiration = true;
+        options.ExpireTimeSpan = TimeSpan.FromHours(12);
+        options.Cookie.MaxAge = TimeSpan.FromDays(1);
+        options.LoginPath = "/authentication/login";
+        options.LogoutPath = "/authentication/logout";
+    }
+
+    private static void ConfigureDataProtection(IServiceCollection services)
+    {
+        services.AddDataProtection()
             .PersistKeysToFileSystem(new DirectoryInfo("/app/keys"))
             .SetApplicationName("MotivationHRWeb")
             .AddKeyManagementOptions(options =>
@@ -119,9 +121,5 @@ public class OpenIddictDefinition : AppDefinition
                 options.NewKeyLifetime = TimeSpan.FromDays(90);
                 options.AutoGenerateKeys = true;
             });
-
-        builder.Services.ConfigureCookieOidcRefresh(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            AppData.OidcSchemeName);
     }
 }

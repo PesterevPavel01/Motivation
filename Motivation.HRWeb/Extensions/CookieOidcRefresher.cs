@@ -65,6 +65,7 @@ namespace Motivation.HRWeb.Extensions
             var oidcConfiguration = await oidcOptions.ConfigurationManager!.GetConfigurationAsync(validateContext.HttpContext.RequestAborted);
             var tokenEndpoint = oidcConfiguration.TokenEndpoint ?? throw new InvalidOperationException("Cannot refresh cookie. TokenEndpoint missing!");
 
+            var currentRefreshToken = validateContext.Properties.GetTokenValue("refresh_token");
             using var refreshResponse = await oidcOptions.Backchannel.PostAsync(tokenEndpoint,
                 new FormUrlEncodedContent(new Dictionary<string, string?>()
                 {
@@ -72,7 +73,7 @@ namespace Motivation.HRWeb.Extensions
                     ["client_id"] = oidcOptions.ClientId,
                     ["client_secret"] = oidcOptions.ClientSecret,
                     ["scope"] = string.Join(" ", oidcOptions.Scope),
-                    ["refresh_token"] = validateContext.Properties.GetTokenValue("refresh_token"),
+                    ["refresh_token"] = currentRefreshToken,
                 }));
 
             if (!refreshResponse.IsSuccessStatusCode)
@@ -122,7 +123,7 @@ namespace Motivation.HRWeb.Extensions
             validateContext.Properties.StoreTokens([
                 new() { Name = "access_token", Value = message.AccessToken },
                 new() { Name = "id_token", Value = message.IdToken },
-                new() { Name = "refresh_token", Value = message.RefreshToken },
+                new() { Name = "refresh_token", Value = message.RefreshToken ?? currentRefreshToken ?? string.Empty },
                 new() { Name = "token_type", Value = message.TokenType },
                 new() { Name = "expires_at", Value = expiresAt.ToString("o", CultureInfo.InvariantCulture) },
             ]);
