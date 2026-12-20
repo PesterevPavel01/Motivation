@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Motivation.AnalyticsCore.Contracts.Models;
 using Motivation.AnalyticsCore.Domain.Entities;
 using Motivation.AnalyticsCore.Domain.ValueObjects;
@@ -50,8 +50,8 @@ public static class CustomerMapper
         if (!string.IsNullOrWhiteSpace(dto.Manager))
         {
             var managerResult = ManagerValue.Create(dto.Manager);
-            if (!fullName.Ok)
-                return Operation.Error(fullName.Error);
+            if (!managerResult.Ok)
+                return Operation.Error(managerResult.Error);
             manager = managerResult.Result;
         }
 

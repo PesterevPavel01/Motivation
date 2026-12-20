@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Motivation.AnalyticsCore.Domain.Entities.Base;
 using Motivation.AnalyticsCore.Domain.ValueObjects;
 
@@ -30,7 +30,7 @@ public class Receivable : Auditable
             return Operation.Error(setCustomer.Error);
         var setCompany = receivable.SetCompany(company);
         if (!setCompany.Ok)
-            return Operation.Error(setCustomer.Error);
+            return Operation.Error(setCompany.Error);
 
         return receivable;
     }

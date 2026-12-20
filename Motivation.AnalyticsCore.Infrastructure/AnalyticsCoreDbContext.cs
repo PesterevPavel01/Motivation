@@ -22,7 +22,7 @@ namespace Motivation.AnalyticsCore.Infrastructure
     {
         public AnalyticsCoreDbContext CreateDbContext(string[] args)
         {
-            var connectionString = "Server=localhost;Port=5432;Database=motivation_source;User ID=admin;Password=admin;TrustServerCertificate=False;";
+            var connectionString = "Host=62.109.7.14;Port=5436;Database=motivation_source;User ID=admin;Password=admin;TrustServerCertificate=False;";
 
             var optionsBuilder = new DbContextOptionsBuilder<AnalyticsCoreDbContext>();
             optionsBuilder.UseNpgsql(

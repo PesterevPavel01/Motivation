@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Motivation.AnalyticsCore.Domain.Entities;
 using Motivation.AnalyticsCore.Domain.ValueObjects;
@@ -50,5 +50,7 @@ public class ReceivablesConfiguration : IEntityTypeConfiguration<Receivable>
             .WithMany(x => x.Receivables)
             .HasPrincipalKey(x => x.Id)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => x.AsOfDate);
     }
 }

@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Mediator;
 using Motivation.AnaliticsCore.SyncService.Application.Interfaces;
 using Motivation.AnalyticsCore.Contracts.Models;
@@ -19,7 +19,7 @@ namespace Motivation.AnaliticsCore.SyncService.Application.Messaging
             {
                 try
                 {
-                    return await syncExecutor.ExecuteAsync(request.SyncModel, default);
+                    return await syncExecutor.ExecuteAsync(request.SyncModel, cancellationToken);
                 }
                 catch (Exception exception)
                 {

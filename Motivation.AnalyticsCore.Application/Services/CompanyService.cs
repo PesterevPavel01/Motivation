@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnalyticsCore.Application.Mappers;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -27,15 +27,20 @@ public class CompanyService : IEntityServices<CompanyDto>
         if (companyCodes.Any(x => !x.Ok))
             return Operation.Error(companyCodes.FirstOrDefault(x => !x.Ok).Error);
 
+        var materializedCodes = companyCodes.Select(x => x.Result).ToArray();
         var existingCompany = (await _unitOfWork
             .GetRepository<Company>()
             .GetAllAsync(
-                predicate: x => companyCodes.Select(x => x.Result).Contains(x.Code),
+                predicate: x => materializedCodes.Contains(x.Code),
                 trackingType: TrackingType.Tracking))
             .ToList();
 
+        var existingCodes = existingCompany
+            .Select(p => p.Code.Value)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         var newCompany = models.Values
-            .Where(x => !existingCompany.Select(p => p.Code.Value).Contains(x.Code))
+            .Where(x => !existingCodes.Contains(x.Code))
             .ToArray();
 
         List<Company> companies = [];
@@ -54,8 +59,7 @@ public class CompanyService : IEntityServices<CompanyDto>
         if (!editResult)
             return Operation.Error(editResult.Error);
 
-        _unitOfWork.GetRepository<Company>()
-            .Update(existingCompany);
+        // Entities are already tracked; EF Core updates only modified rows.
 
         return true;
     }

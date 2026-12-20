@@ -1,6 +1,7 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnalyticsCore.Application.Mappers;
+using Motivation.AnalyticsCore.Application.Services.Helpers;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
 using Motivation.AnalyticsCore.Contracts.Models;
 using Motivation.AnalyticsCore.Domain.Entities;
@@ -11,49 +12,52 @@ namespace Motivation.AnalyticsCore.Application.Services;
 public class ReceivableService : IEntityServices<ReceivableDto>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPeriodEntityCleaner _periodEntityCleaner;
 
-    public ReceivableService(IUnitOfWork unitOfWork)
+    public ReceivableService(IUnitOfWork unitOfWork, IPeriodEntityCleaner periodEntityCleaner)
     {
         _unitOfWork = unitOfWork;
+        _periodEntityCleaner = periodEntityCleaner;
     }
-    public async Task<Operation<bool, string>> CreateOrEditAsync(Dictionary<string, ReceivableDto> models, DateTime dateStart, DateTime dateEnd, CancellationToken cancellationToken)
-    {
-        var customerCodes = models.Values
-            .GroupBy(x => x.Customer.Code)
-            .Select(x => CodeValue.Create(x.Key));
-        if (customerCodes.Any(x => !x.Ok))
-            return Operation.Error(customerCodes.FirstOrDefault(x => !x.Ok).Error);
 
-        var companyCodes = models.Values
-            .GroupBy(x => x.Company.Code)
-            .Select(x => CodeValue.Create(x.Key))
-            .ToArray();
-        if (companyCodes.Any(x => !x.Ok))
-            return Operation.Error(companyCodes.FirstOrDefault(x => !x.Ok).Error);
+    public async Task<Operation<bool, string>> CreateOrEditAsync(
+        Dictionary<string, ReceivableDto> models,
+        DateTime dateStart,
+        DateTime dateEnd,
+        CancellationToken cancellationToken)
+    {
+        var customerCodesResult = CodeValueHelper.CreateDistinct(models.Values.Select(x => x.Customer.Code));
+        if (!customerCodesResult.Ok)
+            return Operation.Error(customerCodesResult.Error);
+
+        var companyCodesResult = CodeValueHelper.CreateDistinct(models.Values.Select(x => x.Company.Code));
+        if (!companyCodesResult.Ok)
+            return Operation.Error(companyCodesResult.Error);
+
+        var customerCodes = customerCodesResult.Result;
+        var companyCodes = companyCodesResult.Result;
 
         var customers = (await _unitOfWork
             .GetRepository<Customer>()
             .GetAllAsync(
-                predicate: x => customerCodes.Select(x => x.Result).Contains(x.Code),
+                predicate: x => customerCodes.Contains(x.Code),
                 trackingType: TrackingType.Tracking))
             .ToDictionary(
                 x => x.Code.Value.Trim(),
                 x => x,
-                StringComparer.OrdinalIgnoreCase
-            );
+                StringComparer.OrdinalIgnoreCase);
 
         var companies = (await _unitOfWork
             .GetRepository<Company>()
             .GetAllAsync(
-                predicate: x => companyCodes.Select(x => x.Result).Contains(x.Code),
+                predicate: x => companyCodes.Contains(x.Code),
                 trackingType: TrackingType.Tracking))
             .ToDictionary(
                 x => x.Code.Value,
                 x => x,
-                StringComparer.OrdinalIgnoreCase
-            );
+                StringComparer.OrdinalIgnoreCase);
 
-        List<Receivable> receivables = [];
+        List<Receivable> receivables = new(models.Count);
 
         foreach (var model in models.Values)
         {
@@ -73,50 +77,17 @@ public class ReceivableService : IEntityServices<ReceivableDto>
             receivables.Add(receivable.Result);
         }
 
-        _unitOfWork.GetRepository<Receivable>()
-            .Insert(receivables);
-        return true;
-    }
-
-    public async Task<Operation<bool, string>> DeleteAsync(List<ReceivableDto> models)
-    {
-        var customerCodes = models
-              .Select(x => new { Code = CodeValue.Create(x.Customer.Code), x.AsOfDate });
-
-        if (customerCodes.Any(x => !x.Code.Ok))
-            return Operation.Error(customerCodes.FirstOrDefault(x => !x.Code.Ok)?.Code.Error ?? "Необработанная ошибка!");
-
-        var existingCustomers = (await _unitOfWork
-            .GetRepository<Customer>()
-            .GetAllAsync(
-                predicate: x => customerCodes.Select(x => x.Code.Result).Contains(x.Code),
-                trackingType: TrackingType.Tracking))
-            .ToList();
-
-        var receivables = await _unitOfWork
-            .GetRepository<Receivable>()
-                .GetAllAsync(
-                    predicate: x => customerCodes.Any(c =>
-                        c.Code.Result == x.Customer.Code
-                        && c.AsOfDate == x.AsOfDate),
-                    trackingType: TrackingType.Tracking);
-
-        _unitOfWork.GetRepository<Receivable>().Delete(receivables);
+        if (receivables.Count > 0)
+        {
+            _unitOfWork.GetRepository<Receivable>().Insert(receivables);
+        }
 
         return true;
     }
 
     public async Task<Operation<bool, string>> DeleteAsync(DateTime dateStart, DateTime dateEnd)
     {
-        var receivables = await _unitOfWork
-            .GetRepository<Receivable>()
-            .GetAllAsync(
-                predicate: x => x.AsOfDate >= dateStart && x.AsOfDate <= dateEnd,
-                trackingType: TrackingType.Tracking,
-                include: null);
-
-        _unitOfWork.GetRepository<Receivable>().Delete(receivables);
-
+        await _periodEntityCleaner.DeleteReceivablesAsync(dateStart, dateEnd);
         return true;
     }
 }

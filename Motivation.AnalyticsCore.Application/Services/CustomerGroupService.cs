@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnalyticsCore.Application.Mappers;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -35,7 +35,7 @@ public sealed class CustomerGroupService : IEntityServices<CustomerGroupDto>
 
         var existingCustomerGroupCodes = existingCustomerGroups
             .Keys
-            .ToHashSet();
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var newCustomerGroupModels = models.Values
             .Where(x => !existingCustomerGroupCodes.Contains(x.Code))
@@ -79,10 +79,7 @@ public sealed class CustomerGroupService : IEntityServices<CustomerGroupDto>
             await _unitOfWork.GetRepository<CustomerGroup>().InsertAsync(newCustomerGroups.Values);
         }
 
-        if (existingCustomerGroupCodes.Any())
-        {
-            _unitOfWork.GetRepository<CustomerGroup>().Update(existingCustomerGroups.Values);
-        }
+        // Entities are already tracked; EF Core updates only modified rows.
 
         return true;
     }

@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Microsoft.Extensions.Logging;
 using Motivation.AnalyticsCore.Application.Mappers;
@@ -58,7 +58,7 @@ public class ProductService : IEntityServices<ProductDto>
             );
 
         var existingCodes = existingProducts
-            .Keys.ToHashSet();
+            .Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var newProducts = models.Values
             .Where(x => !existingCodes.Contains(x.Code))
@@ -86,10 +86,7 @@ public class ProductService : IEntityServices<ProductDto>
             await _unitOfWork.GetRepository<Product>().InsertAsync(products);
         }
 
-        if (existingProducts.Any())
-        {
-            _unitOfWork.GetRepository<Product>().Update(existingProducts.Values);
-        }
+        // Entities are already tracked; EF Core updates only modified rows.
 
         products.AddRange(existingProducts.Values);
         return true;

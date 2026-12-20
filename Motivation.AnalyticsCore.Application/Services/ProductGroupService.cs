@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnalyticsCore.Application.Mappers;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -35,7 +35,7 @@ public sealed class ProductGroupService : IEntityServices<ProductGroupDto>
 
         var existingProductGroupCodes = existingProductGroups
             .Keys
-            .ToHashSet();
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var newProductGroupModels = models.Values
             .Where(x => !existingProductGroupCodes.Contains(x.Code))
@@ -79,10 +79,7 @@ public sealed class ProductGroupService : IEntityServices<ProductGroupDto>
             await _unitOfWork.GetRepository<ProductGroup>().InsertAsync(newProductGroups.Values);
         }
 
-        if (existingProductGroupCodes.Any())
-        {
-            _unitOfWork.GetRepository<ProductGroup>().Update(existingProductGroups.Values);
-        }
+        // Entities are already tracked; EF Core updates only modified rows.
 
         return true;
     }

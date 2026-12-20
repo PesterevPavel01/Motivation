@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Motivation.AnalyticsCore.Application.Mappers;
 using Motivation.AnalyticsCore.Domain.Entities;
 using Motivation.AnalyticsCore.Domain.ValueObjects;
@@ -46,6 +46,8 @@ public class WarehouseTransactionConfiguration : EntityConfiguration<WarehouseTr
             .WithMany(x => x.WarehouseTransactions);
 
         builder.HasIndex(x => x.Type);
+
+        builder.HasIndex(x => x.AsOfDate);
     }
 
     protected override string TableName()

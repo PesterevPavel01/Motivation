@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Motivation.AnalyticsCore.Domain.Entities;
 using Motivation.AnalyticsCore.Domain.ValueObjects;
@@ -51,5 +51,7 @@ public class InventoryBalanceConfiguration : IEntityTypeConfiguration<InventoryB
 
         builder.HasOne(x => x.Product)
             .WithMany(x => x.InventoryBalances);
+
+        builder.HasIndex(x => x.AsOfDate);
     }
 }

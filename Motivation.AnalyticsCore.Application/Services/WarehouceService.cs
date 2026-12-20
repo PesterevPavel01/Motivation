@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnalyticsCore.Application.Mappers;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -27,15 +27,20 @@ namespace Motivation.AnalyticsCore.Application.Services
             if (warehouseCodes.Any(x => !x.Ok))
                 return Operation.Error(warehouseCodes.FirstOrDefault(x => !x.Ok).Error);
 
+            var materializedCodes = warehouseCodes.Select(x => x.Result).ToArray();
             var existingWarehouses = (await _unitOfWork
             .GetRepository<Warehouse>()
             .GetAllAsync(
-                predicate: x => warehouseCodes.Select(x => x.Result).Contains(x.Code),
+                predicate: x => materializedCodes.Contains(x.Code),
                 trackingType: TrackingType.Tracking))
             .ToList();
 
+            var existingCodes = existingWarehouses
+                .Select(p => p.Code.Value)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
             var newWarehouses = models.Values
-                .Where(x => !existingWarehouses.Select(p => p.Code.Value).Contains(x.Code))
+                .Where(x => !existingCodes.Contains(x.Code))
                 .ToArray();
 
 
@@ -55,8 +60,7 @@ namespace Motivation.AnalyticsCore.Application.Services
             if (!editResult)
                 return Operation.Error(editResult.Error);
 
-            _unitOfWork.GetRepository<Warehouse>()
-                .Update(existingWarehouses);
+            // Entities are already tracked; EF Core updates only modified rows.
 
             return true;
         }

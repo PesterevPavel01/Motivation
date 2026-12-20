@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnalyticsCore.Application.Mappers;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -37,7 +37,7 @@ public class CustomerService : IEntityServices<CustomerDto>
 
         var existingCodes = existingCustomers
             .Keys
-            .ToHashSet();
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var newCustomerModels = models.Values
             .Where(x => !existingCodes.Contains(x.Code))
@@ -90,10 +90,7 @@ public class CustomerService : IEntityServices<CustomerDto>
             await _unitOfWork.GetRepository<Customer>().InsertAsync(newCustomers.Values);
         }
 
-        if (existingCustomers.Any())
-        {
-            _unitOfWork.GetRepository<Customer>().Update(existingCustomers.Values);
-        }
+        // Entities are already tracked; EF Core updates only modified rows.
 
         return true;
     }

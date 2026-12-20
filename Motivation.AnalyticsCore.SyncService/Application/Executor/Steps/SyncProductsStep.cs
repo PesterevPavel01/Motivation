@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnaliticsCore.SyncService.Application.Interfaces;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -17,7 +17,7 @@ namespace Motivation.AnaliticsCore.SyncService.Application.Executor.Steps
             _unitOfWork = unitOfWork;
         }
 
-        public int OrderIndex => 5;
+        public int OrderIndex => 6;
 
         public async Task<Operation<bool, string>> ExecuteAsync(
             SyncDto model,

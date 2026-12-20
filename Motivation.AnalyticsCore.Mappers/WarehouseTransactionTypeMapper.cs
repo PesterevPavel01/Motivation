@@ -1,4 +1,4 @@
-﻿using Motivation.AnalyticsCore.Domain.Enum;
+using Motivation.AnalyticsCore.Domain.Enum;
 
 namespace Motivation.AnalyticsCore.Application.Mappers;
 
@@ -56,7 +56,7 @@ public static class WarehouseTransactionTypeMapper
         var found = RussianNames.FirstOrDefault(x =>
             string.Equals(x.Value, russianName, StringComparison.OrdinalIgnoreCase));
 
-        if (!found.Equals(default(KeyValuePair<CustomerTransactionType, string>)))
+        if (!found.Equals(default(KeyValuePair<WarehouseTransactionType, string>)))
             return found.Key;
 
         throw new ArgumentException($"Неизвестное русское название типа операции: '{russianName}'");

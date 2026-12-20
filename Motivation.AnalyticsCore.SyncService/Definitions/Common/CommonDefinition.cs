@@ -1,4 +1,4 @@
-﻿using Calabonga.AspNetCore.AppDefinitions;
+using Calabonga.AspNetCore.AppDefinitions;
 using Motivation.AnaliticsCore.SyncService.Application.Executor;
 using Motivation.AnaliticsCore.SyncService.Application.Executor.Steps;
 using Motivation.AnaliticsCore.SyncService.Application.Interfaces;
@@ -6,6 +6,7 @@ using Motivation.AnalyticsCore.Application.Services;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
 using Motivation.AnalyticsCore.Contracts.Models;
 using Motivation.AnalyticsCore.Domain.Entities;
+using Motivation.AnalyticsCore.Infrastructure.Persistence;
 using Motivation.AnalyticsCore.Infrastructure.Processors;
 using Motivation.AnalyticsCore.Mappers;
 
@@ -52,6 +53,9 @@ namespace Motivation.AnaliticsCore.SyncService.Definitions.Common
             builder.Services.AddScoped<IEntityServices<CustomerTransactionDto>, CustomerTransactionService>();
             builder.Services.AddScoped<IEntityServices<InventoryBalanceDto>, InventoryBalanceService>();
             builder.Services.AddScoped<IEntityServices<WarehouseTransactionDto>, WarehouseTransactionService>();
+
+            builder.Services.AddScoped<IChangeTrackerCleaner, EfChangeTrackerCleaner>();
+            builder.Services.AddScoped<IPeriodEntityCleaner, EfPeriodEntityCleaner>();
 
             builder.Services.AddScoped<IExecutor<SyncDto>, SyncExecutor>();
             builder.Services.AddScoped<ISyncStep, SyncCompaniesStep>();

@@ -190,6 +190,8 @@ namespace Motivation.AnalyticsCore.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AsOfDate");
+
                     b.HasIndex("Code")
                         .IsUnique();
 
@@ -257,6 +259,8 @@ namespace Motivation.AnalyticsCore.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AsOfDate");
 
                     b.HasIndex("ProductId");
 
@@ -420,6 +424,8 @@ namespace Motivation.AnalyticsCore.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AsOfDate");
+
                     b.HasIndex("CompanyId");
 
                     b.HasIndex("CustomerId");
@@ -499,6 +505,8 @@ namespace Motivation.AnalyticsCore.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AsOfDate");
 
                     b.HasIndex("Code")
                         .IsUnique();

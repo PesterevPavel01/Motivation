@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnaliticsCore.SyncService.Application.Interfaces;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -21,35 +21,30 @@ namespace Motivation.AnaliticsCore.SyncService.Application.Executor.Steps
 
         public async Task<Operation<bool, string>> ExecuteAsync(SyncDto model, DateTime dateStart, DateTime dateEnd, CancellationToken cancellationToken)
         {
-            using var receivableTransaction = await _unitOfWork
-                .BeginTransactionAsync();
+            await using var receivableTransaction = await _unitOfWork.BeginTransactionAsync();
 
             var deleteReceivables = await _receivablesService.DeleteAsync(dateStart, dateEnd);
-
             if (!deleteReceivables.Ok)
-                return Operation.Error(deleteReceivables.Error);
-
-            var result = await _unitOfWork.SaveChangesAsync();
-
-            if (_unitOfWork.Result.Exception is not null)
             {
                 await receivableTransaction.RollbackAsync(cancellationToken);
-                return Operation.Error(_unitOfWork.Result.Exception.Message);
+                return Operation.Error(deleteReceivables.Error);
             }
-            var receivables = model.Receivables
-                .ToDictionary(
-                    x => string.Concat(x.Company.Code, x.Customer.Code, x.AsOfDate.ToString()),
-                    x => x,
-                    StringComparer.OrdinalIgnoreCase);
+
+            var receivables = new Dictionary<string, ReceivableDto>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in model.Receivables)
+            {
+                var key = $"{item.Company.Code}|{item.Customer.Code}|{item.AsOfDate:O}";
+                receivables[key] = item;
+            }
 
             var receivablesResult = await _receivablesService.CreateOrEditAsync(receivables, dateStart, dateEnd, cancellationToken);
-
             if (!receivablesResult.Ok)
             {
+                await receivableTransaction.RollbackAsync(cancellationToken);
                 return Operation.Error(receivablesResult.Error);
             }
 
-            result = await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             if (_unitOfWork.Result.Exception is not null)
             {

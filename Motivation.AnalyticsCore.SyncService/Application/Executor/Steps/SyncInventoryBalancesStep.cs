@@ -1,4 +1,4 @@
-﻿using Calabonga.OperationResults;
+using Calabonga.OperationResults;
 using Calabonga.UnitOfWork;
 using Motivation.AnaliticsCore.SyncService.Application.Interfaces;
 using Motivation.AnalyticsCore.Contracts.Interfaces;
@@ -21,39 +21,30 @@ namespace Motivation.AnaliticsCore.SyncService.Application.Executor.Steps
 
         public async Task<Operation<bool, string>> ExecuteAsync(SyncDto model, DateTime dateStart, DateTime dateEnd, CancellationToken cancellationToken)
         {
-            using var inventoryTransaction = await _unitOfWork
-                .BeginTransactionAsync();
+            await using var inventoryTransaction = await _unitOfWork.BeginTransactionAsync();
 
             var deleteInventoryBalances = await _inventoryBalanceService.DeleteAsync(dateStart, dateEnd);
-
             if (!deleteInventoryBalances.Ok)
-                return Operation.Error(deleteInventoryBalances.Error);
-
-            var result = await _unitOfWork.SaveChangesAsync();
-
-            if (_unitOfWork.Result.Exception is not null)
             {
                 await inventoryTransaction.RollbackAsync(cancellationToken);
-                return Operation.Error(_unitOfWork.Result.Exception.Message);
+                return Operation.Error(deleteInventoryBalances.Error);
             }
 
-            var inventoryBalances = await _inventoryBalanceService
-                .CreateOrEditAsync(
-                    model.InventoryBalances
-                        .ToDictionary(
-                            x => string.Concat(x.ProductCode, x.WarehouseCode, x.AsOfDate.ToString()),
-                            x => x,
-                            StringComparer.OrdinalIgnoreCase),
-                    dateStart,
-                    dateEnd,
-                    cancellationToken);
+            var balances = new Dictionary<string, InventoryBalanceDto>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in model.InventoryBalances)
+            {
+                var key = $"{item.ProductCode}|{item.WarehouseCode}|{item.AsOfDate:O}";
+                balances[key] = item;
+            }
 
+            var inventoryBalances = await _inventoryBalanceService.CreateOrEditAsync(balances, dateStart, dateEnd, cancellationToken);
             if (!inventoryBalances.Ok)
             {
+                await inventoryTransaction.RollbackAsync(cancellationToken);
                 return Operation.Error(inventoryBalances.Error);
             }
 
-            result = await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             if (_unitOfWork.Result.Exception is not null)
             {
