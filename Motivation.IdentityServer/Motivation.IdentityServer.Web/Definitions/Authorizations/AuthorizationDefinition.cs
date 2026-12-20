@@ -54,6 +54,9 @@ public class AuthorizationDefinition : AppDefinition
             .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
             {
                 options.LoginPath = "/connect/login";
+                options.Cookie.Name = ".Motivation.Identity.Auth";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
             })
             .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, "Bearer", options =>
             {

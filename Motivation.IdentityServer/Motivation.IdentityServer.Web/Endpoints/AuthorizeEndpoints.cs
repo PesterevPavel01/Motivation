@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Motivation.IdentityServer.Domain.Base;
 using Motivation.IdentityServer.Infrastructure;
+using Motivation.IdentityServer.Web.Definitions.OpenIddict;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 
@@ -99,40 +100,7 @@ namespace Motivation.IdentityServer.Web.Endpoints
                         scopes: principal.GetScopes());
 
                     principal.SetAuthorizationId(await authorizationManager.GetIdAsync(authorization));
-
-                    principal.SetDestinations(static claim => claim.Type switch
-                    {
-                        // If the "profile" scope was granted, allow the "name" claim to be
-                        // added to the access and identity tokens derived from the principal.
-                        OpenIddictConstants.Claims.Name or
-                        OpenIddictConstants.Claims.GivenName or
-                        OpenIddictConstants.Claims.FamilyName or
-                        OpenIddictConstants.Claims.MiddleName
-                            when claim.Subject!.HasScope(OpenIddictConstants.Scopes.Profile) => new[]
-                        {
-                            OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
-                        },
-
-                        AppData.EmployeeCodeClaim => new[]
-                        {
-                            OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
-                        },
-
-                        OpenIddictConstants.Claims.Role => new[]
-                        {
-                            OpenIddictConstants.Destinations.AccessToken, OpenIddictConstants.Destinations.IdentityToken
-                        },
-
-                        // Never add the "secret_value" claim to access or identity tokens.
-                        // In this case, it will only be added to authorization codes,
-                        // refresh tokens and user/device codes, that are always encrypted.
-                        "secret_value" => Array.Empty<string>(),
-
-                        // Otherwise, add the claim to the access tokens only.
-                        _ => new[] { OpenIddictConstants.Destinations.AccessToken }
-                    });
-
-
+                    OpenIddictClaimDestinations.Apply(principal);
 
                     return Results.SignIn(principal, null, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
 
