@@ -25,6 +25,7 @@ public sealed class UserToServiceClientConfiguration : IIdentityClientConfigurat
         var descriptor = new OpenIddictApplicationDescriptor
         {
             ClientId = clientConfig.ClientId,
+            ClientType = OpenIddictConstants.ClientTypes.Confidential,
             ConsentType = OpenIddictConstants.ConsentTypes.Implicit,
             ClientSecret = clientConfig.ClientSecret,
             DisplayName = "API testing clients with Authorization Code Flow demonstration",

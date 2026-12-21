@@ -28,6 +28,7 @@ public class MachineToMachineClientConfiguration : ClientConfigurationBase, IIde
         {
             ClientId = clientConfig.ClientId,
             ClientSecret = clientConfig.ClientSecret,
+            ClientType = OpenIddictConstants.ClientTypes.Confidential,
             DisplayName = "Machine-To-Machine",
             Permissions =
             {

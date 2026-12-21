@@ -27,6 +27,7 @@ public class SyncMachineToMachineClientConfiguration : IIdentityClientConfigurat
         {
             ClientId = clientConfig.ClientId,
             ClientSecret = clientConfig.ClientSecret,
+            ClientType = OpenIddictConstants.ClientTypes.Confidential,
             DisplayName = "Sync-Machine-To-Machine", 
             Permissions =
             {

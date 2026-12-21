@@ -48,7 +48,7 @@ namespace Motivation.IdentityServer.Web.Pages.Connect
                     return Page();
                 }
 
-                var signInResult = await _signInManager.PasswordSignInAsync(user, Input.Password, true, false);
+                var signInResult = await _signInManager.CheckPasswordSignInAsync(user, Input.Password, lockoutOnFailure: false);
                 if (signInResult.Succeeded)
                 {
                     var principal = await _accountService.GetPrincipalByIdAsync(user.Id.ToString());

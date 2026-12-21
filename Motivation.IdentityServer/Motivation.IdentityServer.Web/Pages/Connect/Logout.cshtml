@@ -12,7 +12,7 @@
 
     <form method="post">
         
-        @foreach (var parameter in items)
+        @foreach (var parameter in items.Where(p => !string.Equals(p.Key, "__RequestVerificationToken", StringComparison.OrdinalIgnoreCase)))
         {
             <input type="hidden" name="@parameter.Key" value="@parameter.Value" />
         }
