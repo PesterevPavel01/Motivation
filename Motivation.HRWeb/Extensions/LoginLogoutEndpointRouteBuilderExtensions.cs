@@ -10,12 +10,24 @@ namespace Motivation.HRWeb.Extensions
         {
             var group = endpoints.MapGroup("");
 
-            group.MapGet("/login", (string? returnUrl) => TypedResults.Challenge(GetAuthProperties(returnUrl))).AllowAnonymous();
+            group.MapGet("/login", HandleLogin).AllowAnonymous();
 
             group.MapPost("/logout", ([FromForm] string? returnUrl)
                 => TypedResults.SignOut(GetAuthProperties(returnUrl), [CookieAuthenticationDefaults.AuthenticationScheme, AppData.OidcSchemeName]));
 
             return group;
+        }
+
+        private static IResult HandleLogin(HttpContext httpContext, string? returnUrl)
+        {
+            if (httpContext.Request.Headers.Accept.ToString().Contains("blazor-enhanced-nav=on", StringComparison.OrdinalIgnoreCase))
+            {
+                var target = $"{httpContext.Request.PathBase}{httpContext.Request.Path}{httpContext.Request.QueryString}";
+                httpContext.Response.Headers["blazor-enhanced-nav-redirect-location"] = target;
+                return TypedResults.Empty;
+            }
+
+            return TypedResults.Challenge(GetAuthProperties(returnUrl));
         }
 
         private static AuthenticationProperties GetAuthProperties(string? returnUrl)

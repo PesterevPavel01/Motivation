@@ -106,6 +106,8 @@ public partial class FilterViewModel : IDisposable
             .DistinctBy(p => p.Code)
             .ToList() ?? [];
 
+        Filter.PositionCode = Filter.Positions.FirstOrDefault()?.Code;
+
         OnPositionsUpdated?.Invoke();
         NotifyStateChanged();
     }

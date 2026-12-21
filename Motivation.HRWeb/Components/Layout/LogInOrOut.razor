@@ -4,7 +4,7 @@
 <AuthorizeView>
     <Authorized>
         @context.User.Identity?.Name
-        <form action="authentication/logout" method="post">
+        <form action="/authentication/logout" method="post" data-enhance-nav="false">
             <AntiforgeryToken />
             <input type="hidden" name="ReturnUrl" value="@currentUrl" />
             <button type="submit" class="btn btn-link">
@@ -13,7 +13,7 @@
         </form>
     </Authorized>
     <NotAuthorized>
-        <a href="authentication/login">
+        <a href="/authentication/login" data-enhance-nav="false">
             Войти
         </a>
     </NotAuthorized>

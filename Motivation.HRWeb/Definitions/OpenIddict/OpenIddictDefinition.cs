@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
@@ -15,7 +16,10 @@ public class OpenIddictDefinition : AppDefinition
 
     public override void ConfigureServices(WebApplicationBuilder builder)
     {
+        builder.Services.AddMemoryCache();
         builder.Services.AddSingleton<OidcRemoteFailureHandler>();
+        builder.Services.AddSingleton<ITicketStore, MemoryCacheTicketStore>();
+        builder.Services.AddScoped<AuthenticationStateProvider, TicketStoreRevalidatingAuthStateProvider>();
 
         builder.Services.AddAuthentication(options =>
         {
@@ -24,6 +28,9 @@ public class OpenIddictDefinition : AppDefinition
         })
         .AddOpenIdConnect(AppData.OidcSchemeName, options => ConfigureOidcOptions(builder.Configuration, options))
         .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, ConfigureCookieOptions);
+
+        builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
+            .Configure<ITicketStore>((options, ticketStore) => options.SessionStore = ticketStore);
 
         ConfigureDataProtection(builder.Services);
 
@@ -40,6 +47,7 @@ public class OpenIddictDefinition : AppDefinition
         options.SignedOutCallbackPath = "/signout-callback-oidc";
         options.SignedOutRedirectUri = "/";
         options.RemoteAuthenticationTimeout = TimeSpan.FromHours(1);
+        options.RefreshInterval = TimeSpan.FromSeconds(5);
 
         ConfigureTransientCookie(options.CorrelationCookie);
         ConfigureTransientCookie(options.NonceCookie);
@@ -109,6 +117,7 @@ public class OpenIddictDefinition : AppDefinition
         options.Cookie.MaxAge = TimeSpan.FromDays(1);
         options.LoginPath = "/authentication/login";
         options.LogoutPath = "/authentication/logout";
+        options.AccessDeniedPath = "/access-denied";
     }
 
     private static void ConfigureDataProtection(IServiceCollection services)

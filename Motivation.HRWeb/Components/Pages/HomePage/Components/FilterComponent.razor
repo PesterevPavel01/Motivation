@@ -42,7 +42,7 @@
         <select class="form-select filter-control" @bind="ViewModel.Filter.PositionCode">
             @if (!ViewModel.IsEmployeeLocked)
             {
-                <option value="">-- Все --</option>
+                <option value="">-- Выберите --</option>
             }
             @if (ViewModel.Filter.Positions?.Any() == true)
             {

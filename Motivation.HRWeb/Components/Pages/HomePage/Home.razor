@@ -57,11 +57,7 @@
         <span class="visually-hidden">Загрузка...</span>
     </div>
 }
-else if (!string.IsNullOrEmpty(HomeViewModel.ErrorMessage))
-{
-    <div class="alert alert-danger">@HomeViewModel.ErrorMessage</div>
-}
-else
+else if (string.IsNullOrEmpty(HomeViewModel.ErrorMessage))
 {
     @if (!HomeViewModel.KpiTableData.Any())
     {

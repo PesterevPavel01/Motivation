@@ -1,5 +1,7 @@
 ﻿using Calabonga.OperationResults;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Motivation.HRWeb.Definitions.OpenIddict;
 using Motivation.HRWeb.Exceptions;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -31,8 +33,10 @@ public abstract class BaseApiClient
         object? body = null,
         CancellationToken cancellationToken = default)
     {
-     
-        var token = await _httpContextAccessor.HttpContext!.GetTokenAsync("access_token");
+        var httpContext = _httpContextAccessor.HttpContext ?? throw new RedirectToLoginException();
+        await EnsureSessionActiveAsync(httpContext);
+
+        var token = await httpContext.GetTokenAsync("access_token");
         if (string.IsNullOrWhiteSpace(token))
             throw new RedirectToLoginException();
 
@@ -77,5 +81,16 @@ public abstract class BaseApiClient
         {
             PropertyNameCaseInsensitive = true
         });
+    }
+
+    private static async Task EnsureSessionActiveAsync(HttpContext httpContext)
+    {
+        var ticketStore = httpContext.RequestServices.GetService<ITicketStore>();
+        if (ticketStore is null)
+            return;
+
+        var sessionId = httpContext.User.FindFirst(MemoryCacheTicketStore.SessionIdClaimType)?.Value;
+        if (string.IsNullOrWhiteSpace(sessionId) || await ticketStore.RetrieveAsync(sessionId) is null)
+            throw new RedirectToLoginException();
     }
 }

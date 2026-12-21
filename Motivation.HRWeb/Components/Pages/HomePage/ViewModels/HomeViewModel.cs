@@ -40,6 +40,13 @@ public class HomeViewModel(
             return;
         }
 
+        if (year is < 2020 or > 2100 || month is < 1 or > 12)
+        {
+            ErrorMessage = "Укажите корректный год (2020–2100) и месяц (1–12)";
+            NotifyStateChanged();
+            return;
+        }
+
         IsLoading = true;
         NotifyStateChanged();
         try { await LoadMatrixAsync(employeeCode, positionCode, month, year); }
@@ -104,6 +111,12 @@ public class HomeViewModel(
         }
 
         var employee = employeeResult.Result;
+        if (string.IsNullOrEmpty(positionCode))
+        {
+            ErrorMessage = "Выберите должность";
+            return;
+        }
+
         var position = employee.Positions?.FirstOrDefault(p => p.Position?.Code == positionCode);
         if (position is null)
         {

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using Motivation.HRWeb.Definitions.OpenIddict;
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -114,6 +115,11 @@ namespace Motivation.HRWeb.Extensions
                 ClientId = oidcOptions.ClientId,
                 ValidatedIdToken = validatedIdToken,
             });
+
+            if (validateContext.Principal?.FindFirst(MemoryCacheTicketStore.SessionIdClaimType) is { } sidClaim)
+            {
+                validationResult.ClaimsIdentity.AddClaim(sidClaim);
+            }
 
             validateContext.ShouldRenew = true;
             validateContext.ReplacePrincipal(new ClaimsPrincipal(validationResult.ClaimsIdentity));
