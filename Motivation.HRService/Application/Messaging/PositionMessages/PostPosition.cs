@@ -4,71 +4,70 @@ using Mediator;
 using Motivation.Application.Mappings;
 using Motivation.Contracts.Dto;
 using Motivation.Domain.Entities;
-using Motivation.Domain.Enum;
 using Motivation.Domain.ValueObjects;
 
-namespace Motivation.HRService.Application.Messaging.PositionMessages
+namespace Motivation.HRService.Application.Messaging.PositionMessages;
+
+public class PostPosition
 {
-    public class PostPosition
+    public record Request(PositionCreateDto Model) : IRequest<Operation<PositionDto, string>>;
+
+    public class Handler(IUnitOfWork unitOfWork)
+        : IRequestHandler<Request, Operation<PositionDto, string>>
     {
-        public record Request(PositionCreateDto Model) : IRequest<Operation<PositionDto, string>>;
-
-        public class Handler(IUnitOfWork unitOfWork, ILogger<Handler> logger)
-            : IRequestHandler<Request, Operation<PositionDto, string>>
+        public async ValueTask<Operation<PositionDto, string>> Handle(Request positionRequest, CancellationToken cancellationToken)
         {
-            public async ValueTask<Operation<PositionDto, string>> Handle(Request positionRequest, CancellationToken cancellationToken)
-            {
-                var codeResult = CodeValue.Create(positionRequest.Model.Code ?? Guid.CreateVersion7().ToString());
-                if (!codeResult.Ok)
-                {
-                    return Operation.Error(codeResult.Error);
-                }
+            var positionResult = BuildPosition(positionRequest.Model);
+            if (!positionResult.Ok)
+                return Operation.Error(positionResult.Error);
 
-                var titleResult = TitleValue.Create(positionRequest.Model.Title);
-                if (!titleResult.Ok)
-                {
-                    return Operation.Error(titleResult.Error);
-                }
+            await unitOfWork.GetRepository<Position>().InsertAsync(positionResult.Result, cancellationToken);
+            await unitOfWork.SaveChangesAsync();
+            if (unitOfWork.Result.Exception is not null)
+                return Operation.Error(unitOfWork.Result.Exception.Message);
 
-                var baseSalaryResult = SalaryValue.Create(positionRequest.Model.BaseSalary);
-                if (!baseSalaryResult.Ok)
-                {
-                    return Operation.Error(baseSalaryResult.Error);
-                }
+            return positionResult.Result.MapToDto();
+        }
 
-                var motivationPartValueResult = MotivationPartValue.Create(positionRequest.Model.MotivationPart);
-                if (!motivationPartValueResult.Ok)
-                {
-                    return Operation.Error(baseSalaryResult.Error);
-                }
+        private static Operation<Position, string> BuildPosition(PositionCreateDto model)
+        {
+            var codeResult = CodeValue.Create(model.Code ?? Guid.CreateVersion7().ToString());
+            if (!codeResult.Ok)
+                return Operation.Error(codeResult.Error);
 
-                var motivationPartResult = MotivationPart.Create(motivationPartValueResult.Result);
-                if (!motivationPartResult.Ok)
-                {
-                    return Operation.Error(motivationPartResult.Error);
-                }
+            var titleResult = TitleValue.Create(model.Title);
+            if (!titleResult.Ok)
+                return Operation.Error(titleResult.Error);
 
-                var workWeekType = WorkWeekTypeMapper.FromRussianString(positionRequest.Model.WorkWeekType);
-                if (!workWeekType)
-                {
-                    return Operation.Error("Work week type not found!");
-                }
+            var baseSalaryResult = SalaryValue.Create(model.BaseSalary);
+            if (!baseSalaryResult.Ok)
+                return Operation.Error(baseSalaryResult.Error);
 
-                var positionResult = Position.Create(titleResult.Result, codeResult.Result, baseSalaryResult.Result, workWeekType.Result, motivationPartResult.Result);
-                if (!positionResult.Ok)
-                {
-                    return Operation.Error(positionResult.Error);
-                }
+            var motivationPartResult = BuildMotivationPart(model.MotivationPart, model.RecalculateToHours);
+            if (!motivationPartResult.Ok)
+                return Operation.Error(motivationPartResult.Error);
 
-                await unitOfWork.GetRepository<Position>().InsertAsync(positionResult.Result, cancellationToken);
-                var result = await unitOfWork.SaveChangesAsync();
-                if (unitOfWork.Result.Exception is not null)
-                {
-                    return Operation.Error(unitOfWork.Result.Exception.Message);
-                }
+            var workWeekType = WorkWeekTypeMapper.FromRussianString(model.WorkWeekType);
+            if (!workWeekType)
+                return Operation.Error("Work week type not found!");
 
-                return positionResult.Result.MapToDto();
-            }
+            return Position.Create(
+                titleResult.Result,
+                codeResult.Result,
+                baseSalaryResult.Result,
+                workWeekType.Result,
+                motivationPartResult.Result);
+        }
+
+        private static Operation<MotivationPart, string> BuildMotivationPart(
+            decimal motivationPartValue,
+            bool recalculateToHours)
+        {
+            var valueResult = MotivationPartValue.Create(motivationPartValue);
+            if (!valueResult.Ok)
+                return Operation.Error(valueResult.Error);
+
+            return MotivationPart.Create(valueResult.Result, recalculateToHours);
         }
     }
 }
