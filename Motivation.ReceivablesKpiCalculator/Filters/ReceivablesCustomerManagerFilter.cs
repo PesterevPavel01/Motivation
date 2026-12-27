@@ -23,9 +23,7 @@ public class ReceivablesCustomerManagerFilter : IFilter<ReceivableDto>
         if (!_managers.Any())
             return models;
 
-        return models
-            .Where(IsSatisfiedBy)
-            .ToList();
+        return [.. models.Where(IsSatisfiedBy)];
     }
 
     public void Initialize(IEnumerable<KpiFilterDto> filters)
@@ -41,7 +39,7 @@ public class ReceivablesCustomerManagerFilter : IFilter<ReceivableDto>
             .ToHashSet();
     }
 
-    public bool IsSatisfiedBy(ReceivableDto entity)
+    private bool IsSatisfiedBy(ReceivableDto entity)
     {
         if (_managers is null)
             return true;

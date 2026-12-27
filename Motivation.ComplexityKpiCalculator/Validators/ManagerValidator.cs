@@ -25,7 +25,7 @@ public class ManagerValidator : IValidator<IEnumerable<CustomerTransactionDto>>
         return managers.Count switch
         {
             0 => Operation.Error("No manager found in transactions!"),
-            > 1 => Operation.Error($"Multiple managers found: {string.Join(", ", managers)}!"),
+            //> 1 => Operation.Error($"Multiple managers found: {string.Join(", ", managers)}!"),
             _ => true
         };
     }
