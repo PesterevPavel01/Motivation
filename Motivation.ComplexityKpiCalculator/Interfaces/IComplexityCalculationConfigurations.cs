@@ -6,8 +6,9 @@ public interface IComplexityCalculationConfigurations
 {
     decimal GetCorrectionCoefficientByProduct(ProductDto product);
     Dictionary<string, int> GroupNumberMap { get; }
-    int MinUniqueGroups {  get; }
-    decimal MinRatio {  get; }
+    int MinUniqueGroups { get; }
+    decimal MinRatio { get; }
+    int AmountExcludedFromNumberParam { get; }
     List<int> ExcludedNumberParams { get; }
     bool IncludeZeroAmountProducts { get; }
 

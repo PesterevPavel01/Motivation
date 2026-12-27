@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Motivation.AnalyticsCore.Contracts.Models;
+using Motivation.BasketComplexityKpiCalculator.Interfaces;
 using Motivation.Contracts.Dto.CalculateDto;
 using Motivation.Domain.Enum;
 using Motivation.KpiCalculator.Core;
@@ -14,7 +15,7 @@ public sealed class ComplexityKpiCalculator : BaseKpiCalculator<CustomerTransact
     private readonly ILogger<ComplexityKpiCalculator> _logger;
 
     public ComplexityKpiCalculator(
-        IKpiQueryBuilder<CustomerTransactionDto> queryBuilder,
+        IComplexityKpiQueryBuilder queryBuilder,
         IEnumerable<ICalculationStrategy<CustomerTransactionDto>> strategies,
         ILogger<ComplexityKpiCalculator> logger,
         IEnumerable<IKpiResultCalculationStrategy> resultStrategies)

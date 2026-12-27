@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using Motivation.AnalyticsCore.Contracts.Models;
 using Motivation.BasketComplexityKpiCalculator.Interfaces;
 using Motivation.BasketComplexityKpiCalculator.Models;
 
@@ -9,104 +8,118 @@ public class ComplexityCalculateProcessor : IComplexityCalculateProcessor
 {
     private readonly ILogger<ComplexityCalculateProcessor> _logger;
 
-    public ComplexityCalculateProcessor(
-        ILogger<ComplexityCalculateProcessor> logger)
+    public ComplexityCalculateProcessor(ILogger<ComplexityCalculateProcessor> logger)
     {
         _logger = logger;
     }
 
-    public decimal Process(List<ComplexityCustomerProductItem> items, IComplexityCalculationConfigurations complexityCalculationConfigurations)
+    public decimal Process(
+        List<ComplexityCustomerProductItem> items,
+        IComplexityCalculationConfigurations complexityCalculationConfigurations)
     {
+        if (items is null || items.Count == 0)
+            return 0;
+
         var groupedByProductAndCustomer = GroupByProductAndCustomer(items);
         var groupedByMasterAndParam = GroupByMasterAndParam(groupedByProductAndCustomer);
-        var totalsByMaster = CalculateTotalsByMaster(items, complexityCalculationConfigurations.GetCorrectionCoefficientByProduct);
+        var totalsByMaster = CalculateTotalsByMaster(items);
 
         return CalculateSuccessRate(
             groupedByMasterAndParam,
             totalsByMaster,
-            complexityCalculationConfigurations.MinUniqueGroups,
-            complexityCalculationConfigurations.MinRatio,
-            complexityCalculationConfigurations.ExcludedNumberParams);
+            complexityCalculationConfigurations);
     }
 
-    private List<ProductCustomerGroup> GroupByProductAndCustomer(List<ComplexityCustomerProductItem> items)
+    private static List<ProductCustomerGroup> GroupByProductAndCustomer(List<ComplexityCustomerProductItem> items)
     {
         return items
-            .GroupBy(x => new { ProductCode = x.Product.Code, CustomerCode = x.Customer.Code })
+            .Where(x => x.NumberParam != 0)
+            .GroupBy(x => new
+            {
+                ProductCode = x.Product.Code,
+                CustomerCode = x.Customer.Code,
+                x.EffectiveMasterCode,
+                x.NumberParam
+            })
             .Select(g => new ProductCustomerGroup
             {
                 ProductCode = g.Key.ProductCode,
                 CustomerCode = g.Key.CustomerCode,
-                NumberParam = g.First().NumberParam,
+                EffectiveMasterCode = g.Key.EffectiveMasterCode,
+                NumberParam = g.Key.NumberParam,
                 TotalQuantity = g.Sum(x => x.Quantity),
-                TotalAmount = g.Sum(x => x.Amount),
+                TotalNumeratorAmount = g.Sum(x => x.NumeratorAmount),
+                HasPositiveSale = g.Any(x => x.HasPositiveSale),
                 Customer = g.First().Customer,
                 Product = g.First().Product
             })
             .ToList();
     }
 
-    private List<MasterParamGroup> GroupByMasterAndParam(List<ProductCustomerGroup> groups)
+    private static List<MasterParamGroup> GroupByMasterAndParam(List<ProductCustomerGroup> groups)
     {
         return groups
-            .Where(x => x.Customer.MasterCustomer is not null)
-            .GroupBy(x => new { MasterCode = x.Customer.MasterCustomer!.Code, x.NumberParam })
+            .GroupBy(x => new { MasterCode = x.EffectiveMasterCode, x.NumberParam })
             .Select(g => new MasterParamGroup
             {
                 MasterCode = g.Key.MasterCode,
                 NumberParam = g.Key.NumberParam,
                 TotalQuantity = g.Sum(x => x.TotalQuantity),
-                TotalAmount = g.Sum(x => x.TotalAmount)
+                TotalNumeratorAmount = g.Sum(x => x.TotalNumeratorAmount),
+                HasPositiveSale = g.Any(x => x.HasPositiveSale)
             })
             .ToList();
     }
 
-    private Dictionary<string, decimal> CalculateTotalsByMaster(List<ComplexityCustomerProductItem> items, Func<ProductDto, decimal> getCorrectionCoefficient)
+    private static Dictionary<string, decimal> CalculateTotalsByMaster(List<ComplexityCustomerProductItem> items)
     {
         return items
-            .GroupBy(x => x.Customer.MasterCustomer!.Code)
+            .GroupBy(x => x.EffectiveMasterCode, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 g => g.Key,
-                g => g.Sum(x => getCorrectionCoefficient(x.Product) * x.Amount)
-            );
+                g => g.Sum(x => x.DenominatorAmount),
+                StringComparer.OrdinalIgnoreCase);
     }
 
-    private decimal CalculateSuccessRate(
+    private static decimal CalculateSuccessRate(
         List<MasterParamGroup> masterGroups,
         Dictionary<string, decimal> totalsByMaster,
-        int MinUniqueGroups,
-        decimal MinRatio,
-        List<int> excludedNumberParams)
+        IComplexityCalculationConfigurations configurations)
     {
-        var results = masterGroups
-            .GroupBy(x => x.MasterCode)
-            .Select(g => new
-            {
-                MasterCode = g.Key,
-                SumNumberParams = g
-                    .Where(x => !excludedNumberParams.Contains(x.NumberParam))
-                    .Sum(x => x.NumberParam),
-                FilteredAmount = g.Sum(x => x.TotalAmount)
-            })
-            .Where(x => totalsByMaster.TryGetValue(x.MasterCode, out var total) && total > 0)
-            .Select(x =>
-            {
-                var totalAmount = totalsByMaster[x.MasterCode];
-                var ratio = x.FilteredAmount / totalAmount;
+        var excludedNumberParams = (configurations.ExcludedNumberParams ?? []).ToHashSet();
 
-                return new ComplexityResult
-                {
-                    MasterCode = x.MasterCode,
-                    SumNumberParams = x.SumNumberParams,
-                    FilteredAmount = x.FilteredAmount,
-                    TotalAmount = totalAmount,
-                    Ratio = ratio,
-                    IsSuccess = x.SumNumberParams == MinUniqueGroups
-                                && ratio >= MinRatio
-                };
-            })
-            .ToList();
+        return masterGroups
+            .GroupBy(x => x.MasterCode, StringComparer.OrdinalIgnoreCase)
+            .Select(g => EvaluateMasterResult(g, totalsByMaster, excludedNumberParams, configurations))
+            .Count(x => x.IsSuccess);
+    }
 
-        return results.Count(x => x.IsSuccess);
+    private static ComplexityResult EvaluateMasterResult(
+        IGrouping<string, MasterParamGroup> masterGroup,
+        Dictionary<string, decimal> totalsByMaster,
+        HashSet<int> excludedNumberParams,
+        IComplexityCalculationConfigurations configurations)
+    {
+        var sumNumberParams = masterGroup
+            .Where(x => x.HasPositiveSale && !excludedNumberParams.Contains(x.NumberParam))
+            .Sum(x => x.NumberParam);
+        var filteredAmount = masterGroup
+            .Where(x => !excludedNumberParams.Contains(x.NumberParam))
+            .Sum(x => x.TotalNumeratorAmount);
+        var totalAmount = totalsByMaster.GetValueOrDefault(masterGroup.Key, 0m);
+        var ratio = totalAmount > 0 ? filteredAmount / totalAmount : 0m;
+        var isSuccess = totalAmount > 0
+            && sumNumberParams == configurations.MinUniqueGroups
+            && ratio >= configurations.MinRatio;
+
+        return new ComplexityResult
+        {
+            MasterCode = masterGroup.Key,
+            SumNumberParams = sumNumberParams,
+            FilteredAmount = filteredAmount,
+            TotalAmount = totalAmount,
+            Ratio = ratio,
+            IsSuccess = isSuccess
+        };
     }
 }

@@ -11,7 +11,6 @@ namespace Motivation.BasketComplexityKpiCalculator.Strategies;
 
 public class ComplexityCalculationStrategy : ICalculationStrategy<CustomerTransactionDto>
 {
-    private readonly IValidator<IEnumerable<CustomerTransactionDto>> _managerValidator;
     private readonly ComplexityItemsMapper _complexityItemsMapper;
     private readonly IComplexityCalculateProcessor _complexityCalculateProcessor;
     private readonly ILogger<ComplexityCalculationStrategy> _logger;
@@ -20,14 +19,11 @@ public class ComplexityCalculationStrategy : ICalculationStrategy<CustomerTransa
     public CalculationStrategyType StrategyType => CalculationStrategyType.Complexity;
 
     public ComplexityCalculationStrategy(
-
-        IValidator<IEnumerable<CustomerTransactionDto>> managerValidator,
         ComplexityItemsMapper itemsBuilder,
         IComplexityCalculateProcessor complexityCalculateProcessor,
         ILogger<ComplexityCalculationStrategy> logger,
         IComplexityCalculationConfigurations configurations)
     {
-        _managerValidator = managerValidator;
         _complexityItemsMapper = itemsBuilder;
         _complexityCalculateProcessor = complexityCalculateProcessor;
         _logger = logger;
@@ -41,13 +37,12 @@ public class ComplexityCalculationStrategy : ICalculationStrategy<CustomerTransa
         if (transactions is null || !transactions.Any())
             return 0;
 
-        var validationResult = _managerValidator.Validate(transactions);
-        if (!validationResult.Ok)
-            return Operation.Error(validationResult.Error);
-
         var itemsResult = _complexityItemsMapper.FromTransactionModels(transactions, _configurations);
         if (!itemsResult.Ok)
             return Operation.Error(itemsResult.Error);
+
+        if (itemsResult.Result.Count == 0)
+            return 0;
 
         var result = _complexityCalculateProcessor.Process(itemsResult.Result, _configurations);
 
