@@ -7,7 +7,7 @@ using Motivation.KpiCalculator.Core.Interfaces;
 
 namespace Motivation.ReceivablesKpiCalculator.Providers;
 
-internal class ReceivablesDataProvider : ITransactionDataProvider<ReceivableDto>
+public sealed class ReceivablesDataProvider : ITransactionDataProvider<ReceivableDto>
 {
     private readonly IUnitOfWork _unitOfWork;
     public ReceivablesDataProvider(IUnitOfWork unitOfWork)
@@ -22,13 +22,19 @@ internal class ReceivablesDataProvider : ITransactionDataProvider<ReceivableDto>
     {
         var receivable = _unitOfWork.GetRepository<Receivable>();
 
-        var transactions = (await receivable
+        var transactions = await receivable
             .GetAllAsync(
                 predicate: ct =>
-                    ct.AsOfDate >= periodFrom 
-                    && ct.AsOfDate <= periodTo
-                    && ct.Customer.MasterCustomer != null,
+                    ct.AsOfDate >= periodFrom
+                    && ct.AsOfDate <= periodTo,
                 include: query => query
+                    .Include(r => r.Customer)
+                        .ThenInclude(c => c.CustomerGroup!)
+                            .ThenInclude(cg => cg.ParentGroup!)
+                                .ThenInclude(cg => cg.ParentGroup!)
+                                    .ThenInclude(cg => cg.ParentGroup!)
+                                        .ThenInclude(cg => cg.ParentGroup!)
+                                            .ThenInclude(cg => cg.ParentGroup!)
                     .Include(r => r.Customer)
                         .ThenInclude(c => c.MasterCustomer)
                             .ThenInclude(mc => mc!.CustomerGroup!)
@@ -37,9 +43,10 @@ internal class ReceivablesDataProvider : ITransactionDataProvider<ReceivableDto>
                                         .ThenInclude(cg => cg.ParentGroup!)
                                             .ThenInclude(cg => cg.ParentGroup!)
                                                 .ThenInclude(cg => cg.ParentGroup!)
-                    .Include(r => r.Company)))
-            .ToList();
+                    .Include(r => r.Company));
 
-        return transactions.Select(x=>x.ToDto());
+        return transactions
+            .Select(x => x.ToDto())
+            .ToList();
     }
 }

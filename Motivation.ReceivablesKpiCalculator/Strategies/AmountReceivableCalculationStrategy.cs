@@ -11,7 +11,9 @@ public class AmountReceivableCalculationStrategy : ICalculationStrategy<Receivab
     public CalculationStrategyType StrategyType => CalculationStrategyType.ReceivableAmount;
     public Operation<decimal, string> Calculate(IEnumerable<ReceivableDto> transactions, MeasurementUnitDto measurementUnit)
     {
-        return (-1) * transactions
-            .Sum(x => x.Amount);
+        ArgumentNullException.ThrowIfNull(transactions);
+
+        var totalDebt = transactions.Sum(x => x.Amount);
+        return totalDebt == 0m ? 0m : -totalDebt;
     }
 }

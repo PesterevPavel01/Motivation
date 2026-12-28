@@ -2,13 +2,14 @@
 using Motivation.Contracts.Dto;
 using Motivation.Domain.Enum;
 using Motivation.KpiCalculator.Core.Interfaces;
+using Motivation.ReceivablesKpiCalculator.Helpers;
 
 namespace Motivation.ReceivablesKpiCalculator.Filters;
 
-public class ReceivablesCustomerFilter : IFilter<ReceivableDto>
+public sealed class ReceivablesCustomerFilter : IFilter<ReceivableDto>
 {
-    private HashSet<string> _includeCodes = null!;
-    private HashSet<string> _excludeCodes = null!;
+    private HashSet<string> _includeCodes = [];
+    private HashSet<string> _excludeCodes = [];
     private readonly IHierarchyService _hierarchyService;
 
     public ReceivablesCustomerFilter(IHierarchyService hierarchyService)
@@ -21,62 +22,57 @@ public class ReceivablesCustomerFilter : IFilter<ReceivableDto>
 
     public void Initialize(IEnumerable<KpiFilterDto> filters)
     {
-        if (filters is null || !filters.Any())
+        if (filters is null)
         {
             _includeCodes = [];
             _excludeCodes = [];
             return;
         }
-        _includeCodes = filters
-            .Where(x => x.Include)
-            .Select(x => x.Title)
-            .ToHashSet();
 
-        _excludeCodes = filters
+        var validFilters = filters
+            .Where(x => !string.IsNullOrWhiteSpace(x.Title))
+            .ToList();
+
+        _includeCodes = validFilters
+            .Where(x => x.Include)
+            .Select(x => x.Title.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        _excludeCodes = validFilters
             .Where(x => !x.Include)
-            .Select(x => x.Title)
-            .ToHashSet();
+            .Select(x => x.Title.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     public IEnumerable<ReceivableDto> Apply(IEnumerable<ReceivableDto> models)
     {
-        if (_includeCodes is null || _excludeCodes is null)
-            throw new ArgumentNullException("Codes is null!");
-
-        if (!_includeCodes.Any() && !_excludeCodes.Any())
+        if (_includeCodes.Count == 0 && _excludeCodes.Count == 0)
             return models;
 
-        var result = models
-            .GroupBy(x => x.Customer!.MasterCustomer!.Code)
-            .Select(g => new ReceivableDto
-            {
-                Customer = g.First().Customer!.MasterCustomer!,
-                Amount = g.Sum(x => x.Amount),
-                AsOfDate = g.First().AsOfDate,
-                Company = g.First().Company
-            })
+        return models
             .Where(IsSatisfiedBy)
             .ToList();
-
-        return result;
     }
 
     public bool IsSatisfiedBy(ReceivableDto entity)
     {
-        if (_includeCodes is null || _excludeCodes is null)
-        {
-            throw new ArgumentException($"{typeof(ReceivablesCustomerFilter).Name} not initialize!");
-        }
+        if (_includeCodes.Count == 0 && _excludeCodes.Count == 0)
+            return true;
 
-        if (entity.Amount >= 0)
+        var effectiveMaster = EffectiveMasterCustomerResolver.Resolve(entity?.Customer);
+        if (effectiveMaster is null)
+            return _includeCodes.Count == 0;
+
+        var customerCodes = _hierarchyService
+            .GetCustomerGroupHierarchy(effectiveMaster)
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Select(code => code.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (_includeCodes.Count > 0 && !customerCodes.Overlaps(_includeCodes))
             return false;
 
-        var customerCodes = _hierarchyService.GetCustomerGroupHierarchy(entity.Customer).ToHashSet();
-
-        if (_includeCodes.Any() && !customerCodes.Intersect(_includeCodes).Any())
-            return false;
-
-        if (_excludeCodes.Any() && customerCodes.Intersect(_excludeCodes).Any())
+        if (_excludeCodes.Count > 0 && customerCodes.Overlaps(_excludeCodes))
             return false;
 
         return true;

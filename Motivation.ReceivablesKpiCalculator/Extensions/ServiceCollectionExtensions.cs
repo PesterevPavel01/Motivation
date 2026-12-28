@@ -1,10 +1,11 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Motivation.AnalyticsCore.Contracts.Models;
 using Motivation.Contracts.Interfaces;
-using Motivation.KpiCalculator.Core.Filters;
 using Motivation.KpiCalculator.Core.Interfaces;
 using Motivation.ReceivablesKpiCalculator.Filters;
+using Motivation.ReceivablesKpiCalculator.Interfaces;
 using Motivation.ReceivablesKpiCalculator.Providers;
+using Motivation.ReceivablesKpiCalculator.Services;
 using Motivation.ReceivablesKpiCalculator.Strategies;
 
 namespace Motivation.ReceivablesKpiCalculator.Extensions;
@@ -14,11 +15,12 @@ public static class ServiceCollectionExtensions
     public static void AddReceivablesKpiCalculator(this IServiceCollection source)
     {
         source.AddTransient<ICalculator, ReceivablesKpiCalculator>();
-        source.AddScoped<IKpiQueryBuilder<ReceivableDto>, ReceivableKpiQueryBuilder>();
+        source.AddTransient<IKpiQueryBuilder<ReceivableDto>, ReceivableKpiQueryBuilder>();
+        source.AddTransient<IReceivablesBalanceAggregator, ReceivablesBalanceAggregator>();
         source.AddScoped<ITransactionDataProvider<ReceivableDto>, ReceivablesDataProvider>();
-        source.AddScoped<IFilter<ReceivableDto>, ReceivablesCustomerFilter>();
-        source.AddScoped<IFilter<ReceivableDto>, ReceivablesCompanyFilter>();
-        source.AddScoped<IFilter<ReceivableDto>, ReceivablesCustomerManagerFilter>();
-        source.AddScoped<ICalculationStrategy<ReceivableDto>, AmountReceivableCalculationStrategy>();
+        source.AddTransient<IFilter<ReceivableDto>, ReceivablesCustomerFilter>();
+        source.AddTransient<IFilter<ReceivableDto>, ReceivablesCompanyFilter>();
+        source.AddTransient<IFilter<ReceivableDto>, ReceivablesCustomerManagerFilter>();
+        source.AddTransient<ICalculationStrategy<ReceivableDto>, AmountReceivableCalculationStrategy>();
     }
 }

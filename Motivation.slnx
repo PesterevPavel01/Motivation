@@ -28,6 +28,7 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Motivation.BasketComplexityKpiCalculator.Tests/Motivation.BasketComplexityKpiCalculator.Tests.csproj" />
+    <Project Path="Motivation.ReceivablesKpiCalculator.Tests/Motivation.ReceivablesKpiCalculator.Tests.csproj" />
   </Folder>
   <Project Path="Motivation.Application/Motivation.Application.csproj" Id="a7088c41-4fcb-4f50-94b6-533cd2b6ddd6" />
   <Project Path="Motivation.Contracts/Motivation.Contracts.csproj" Id="25173914-b40b-4527-ab4b-ccb857d61060" />
