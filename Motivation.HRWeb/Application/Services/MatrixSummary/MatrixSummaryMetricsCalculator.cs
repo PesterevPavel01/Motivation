@@ -16,7 +16,8 @@ public sealed class MatrixSummaryMetricsCalculator(IMatrixIndicatorPolicy indica
         var (nonPieceMotivation, nonPieceBonus, pieceBonus) = AggregateKpiSums(context.KpiRows);
         var workedHoursBonus = CalculateWorkedHoursBonus(context.StandardHours, context.ActualHours, nonPieceBonus);
         var deductionSum = AggregateDeductions(context);
-        var totalSalary = context.CalculatedSalary + workedHoursBonus + pieceBonus - deductionSum;
+        var extraPart = context.ExtraPart ?? 0m;
+        var totalSalary = context.CalculatedSalary + extraPart + workedHoursBonus + pieceBonus - deductionSum;
 
         return new MatrixSummaryMetrics(
             NonPieceRateMotivationSum: nonPieceMotivation,
